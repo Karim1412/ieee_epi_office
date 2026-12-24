@@ -1,0 +1,66 @@
+.helpActions{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.helpActions [data-do=install]{display:none}
+.offerInstall .helpActions [data-do=install]{display:inline-flex}
+
+#installApp{
+ position:fixed;inset:auto 0 max(15px,env(safe-area-inset-bottom));margin:0 auto;
+ padding:0;border:0;border-radius:22px;width:min(439px,calc(100% - 24px));max-width:none;
+ max-height:calc(100% - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ color:#102b47;background:#fbfcfd;overscroll-behavior:contain;
+ box-shadow:0 15px 60px #03182f66,0 1px 0 #fff6 inset;
+ text-align:left;overflow-y:auto;scrollbar-width:thin;
+}
+#installApp:not([open]){display:none}
+#installApp[open]{animation:raiseSheet .28s cubic-bezier(.2,.72,.24,1)}
+#installApp::backdrop{background:linear-gradient(#04142622 0%,#06162838 39%,#031327b5)}
+@keyframes raiseSheet{from{transform:translateY(35%);opacity:0}to{transform:none;opacity:1}}
+.appSheet{padding:21px 21px 18px}
+.appTitle{display:flex;align-items:center;gap:14px}
+.appTitle img{border-radius:14px;box-shadow:0 3px 9px #0d27422b}
+.appTitle small{display:block;font-weight:730;font-size:10px;line-height:1.45;letter-spacing:1.26px;text-transform:uppercase;color:#3a6789}
+.appTitle h2{outline:none;color:#112d47;font-weight:720;font-size:clamp(20px,5.7vw,24px);line-height:1.18;letter-spacing:-.042em;margin-top:3px}
+#skipApp{
+ flex:none;align-self:flex-start;margin:-9px -9px 0 auto;padding:0;width:44px;height:44px;
+ background:radial-gradient(circle at center,#e9eff5 0 51%,transparent 53%);color:#38516a;
+}
+#installTip{font-size:.956rem;line-height:1.45;margin:15px 0 17px;color:#42566b;text-wrap:pretty}
+#installSteps{outline:none}
+#installSteps ol{counter-reset:steps;list-style:none;padding:0;margin:0 0 17px;color:#24384e;font-size:.93rem}
+#installSteps li{position:relative;counter-increment:steps;padding-left:32px;margin:10px 0;line-height:1.45}
+#installSteps li::before{
+ content:counter(steps);position:absolute;left:0;top:0;display:grid;place-items:center;width:23px;height:23px;
+ border-radius:50%;font-size:12px;font-weight:700;color:#0d4d73;background:#e4eff8;
+}
+#installSteps li svg{display:inline;vertical-align:-3px;color:#005c9c}
+.appChoices{display:flex;gap:10px}
+.appChoices button{flex:1;min-height:49px;line-height:1.2;padding:7px 9px;font-weight:660;letter-spacing:-.015em;gap:7px;font-size:.93rem}
+#installNow,#installNow[hidden]+#playWeb{color:white;background:#102d4b}
+#installNow svg{color:#ffda92}
+#installNow:disabled{opacity:.58}
+#playWeb{background:#e6eef6;color:#142f4b}
+#installNow:enabled:hover{background:#184769}
+#playWeb:hover{background:#dae7f2}
+@media (max-width:369px){
+ .appSheet{padding:17px 14px 14px}
+ .appTitle img{width:45px;height:45px;border-radius:11px}
+ .appTitle{gap:9px}.appTitle small{font-size:9px;letter-spacing:.7px}.appTitle h2{font-size:clamp(17px,5.58vw,20px)}
+ .appChoices button{font-size:.85rem;gap:5px;padding-inline:6px}
+}
+@media (orientation:landscape) and (max-height:540px), (orientation:portrait) and (max-width:540px){
+ #installApp{inset:0;margin:auto;border-radius:17px;width:min(470px,calc(100% - 36px));max-height:calc(100% - 18px - env(safe-area-inset-bottom))}
+ #installApp::backdrop{background:#091d3491}
+ .appSheet{padding:14px 20px}
+ .appTitle img{width:44px;height:44px;border-radius:11px}
+ #installTip,#installSteps li{margin-block:9px}
+ #installSteps ol{margin-bottom:10px}
+ .appTitle h2{font-size:21px}.appChoices button{min-height:44px}
+}
+
+/* Modal dialogs live in the top layer, outside the transformed game. */
+.sideways #installApp[open]{
+ position:fixed;inset:50% auto auto 50%;margin:0;max-width:none;
+ width:min(470px,calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+ max-height:calc(100vw - 18px);
+ transform:translate(-50%,-50%) rotate(90deg);
+ animation:fadein .2s ease-out;
+}

@@ -1,0 +1,38 @@
+{
+  "name": "IEEE EPI Student Branch · 3D Office",
+  "short_name": "IEEE EPI Office",
+  "description": "Explore our office in Sousse, meet the 2026 team, browse photos and take a rover for a drive.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0a192c",
+  "theme_color": "#0b1a2a",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./art/icons/office-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./art/icons/office-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "./art/icons/office-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

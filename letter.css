@@ -1,0 +1,100 @@
+/* Only the paper scrolls, with controls always available above and below. */
+#dialog.letterView{
+ --navy:#102f50;--brass:#ad8044;--paper:#fffaf0;
+ width:min(100%,778px);height:min(92cqh,940px);
+ display:flex;flex-direction:column;overflow:hidden;border-radius:15px;
+ background:var(--paper);box-shadow:0 28px 90px #020e23a3,0 0 0 1px #ffdfad47;
+ animation:unfold .41s cubic-bezier(.17,.86,.33,1);
+}
+@keyframes unfold{from{opacity:.15;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
+.letterTools,.readingFoot{display:flex;align-items:center;flex:none}
+.letterTools{
+ color:#fff;gap:5px;background:linear-gradient(103deg,#0f3151,#0b223a);
+ padding:9px 18px 9px 27px;box-shadow:0 2px 0 #c3a068;z-index:1;
+}
+.letterTools img{display:block;width:100px;height:46px;object-fit:contain;margin-right:auto;mix-blend-mode:screen}
+.letterTools button{width:44px;height:44px;min-height:44px;padding:0;border-radius:8px;font-size:17px;color:white}
+.letterTools button.larger{font-size:20px}
+.letterTools button:disabled{opacity:.37;cursor:default}
+.letterTools .round{border-radius:50%;background:#ffffff12;border:1px solid #ffffff38;margin-left:13px;box-shadow:none}
+.letterTools .round svg{width:24px}
+@media(hover:hover){.letterTools button:enabled:hover{background:#ffffff28}}
+.letterPage{
+ --extra:0px;
+ position:relative;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;
+ touch-action:pan-y pinch-zoom;outline:none;-webkit-user-select:text;user-select:text;
+ scrollbar-color:#c4a779 transparent;scrollbar-width:thin;
+ background:linear-gradient(90deg,#b8996011,transparent 9%,transparent 91%,#b8996011),
+  radial-gradient(ellipse at 49% 0%,#fffffb66,transparent 66%),var(--paper);
+}
+.stationery{
+ margin:auto;padding:clamp(26px,4cqh,44px) clamp(24px,7cqw,81px) clamp(34px,5cqh,58px);
+ font-family:Georgia,'Times New Roman',serif;
+ font-size:calc(clamp(18px,1.58cqw,20px) + var(--extra));color:var(--navy);overflow-wrap:anywhere;
+}
+.letterhead{display:flex;align-items:center;justify-content:center;gap:17px;margin-bottom:14px}
+.letterhead::before,.letterhead::after{
+ content:"";height:1px;width:min(23%,126px);background:linear-gradient(90deg,transparent,#b98a44);
+}
+.letterhead::after{transform:scaleX(-1)}
+#dialog.letterView h1{
+ text-align:center;margin:0 0 .46em;font-size:clamp(34px,5.3cqw,47px);line-height:1.1;letter-spacing:-.04em;
+ font-weight:700;color:#0c2c49;text-wrap:balance
+}
+.redHeart{font-size:.74em;white-space:nowrap;color:#bc2334;vertical-align:.06em;letter-spacing:0}
+.stationery p{color:#242b34;line-height:1.61;text-wrap:pretty}
+.letterBody p+p{margin-top:1.06em}
+.letterBody p:first-child{
+ text-align:center;text-wrap:balance;color:#254868;font-style:italic;
+ font-size:1.12em;line-height:1.43;max-width:29em;margin:auto
+}
+.letterBody p:first-child::after{content:"";display:block;width:70px;height:2px;margin:1.17em auto 1.22em;background:#caab73}
+.stationery strong{color:var(--navy)}
+.letterBody p:last-child{
+ font-size:1.18em;line-height:1.37;border-block:1px solid #c4a676a8;
+ text-align:center;text-wrap:balance;margin:1.4em auto 0;padding:1.06em 0;
+}
+.signed{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:1.6em}
+.signed p{line-height:1.37;color:#294159;font-style:italic}
+.signed p+p{margin-top:.4em;font-size:1.07em;font-style:normal}
+.signed img{
+ display:block;width:32%;height:auto;padding:6px 6px 15px;background:white;
+ transform:rotate(2.5deg);box-shadow:0 4px 14px #4824002e,0 0 0 1px #0001;
+}
+.readingFoot{border-top:1px solid #d9cbb5;gap:12px;background:#fffcf5;padding:11px 24px}
+.readingFoot progress{
+ appearance:none;-webkit-appearance:none;height:5px;flex:1;min-width:0;
+ border:none;overflow:hidden;border-radius:6px;background:#ede4d5;accent-color:var(--brass);
+}
+.readingFoot progress::-webkit-progress-bar{background:#ede4d5}
+.readingFoot progress::-webkit-progress-value{border-radius:6px;background:var(--brass)}
+.readingFoot progress::-moz-progress-bar{border-radius:6px;background:var(--brass)}
+.readingFoot span{font-size:.85rem;min-width:3.3em;color:#48586b;font-variant-numeric:tabular-nums}
+.readingFoot .primary{min-width:153px;min-height:44px;padding-inline:16px;background:var(--navy)}
+.readingFoot .primary:hover{background:#18537a}
+.index button[data-id=letter]{color:#102f50;font-weight:680}
+.index button[data-id=letter] svg:first-child{width:20px;margin:0;color:#9b6d31}
+@container (max-width:600px){
+ #dialog.letterView{height:100%;border-radius:13px}
+ .letterTools{padding:6px 10px 6px 18px;gap:3px}
+ .letterTools img{width:86px;height:40px}
+ .letterTools .round{margin-left:6px}
+ .stationery{padding:25px clamp(17px,5.6cqw,29px) 36px}
+ #dialog.letterView h1{font-size:clamp(25px,7.7cqw,35px);letter-spacing:-.045em}
+ .letterhead{margin-bottom:12px}
+ .letterhead svg{width:40px;height:35px}
+ .letterBody p:first-child{font-size:1.055em}
+ .stationery p{line-height:1.54}
+ .signed{flex-direction:column;text-align:center;gap:25px}
+ .signed img{width:min(78%,263px)}
+ .readingFoot{padding:9px 13px;gap:9px}
+ .readingFoot .primary{min-width:135px;padding-inline:13px;font-size:.9rem}
+}
+@container (max-height:540px){
+ #dialog.letterView{height:100%}
+ .letterTools,.readingFoot{padding:3px max(15px,var(--edge-right)) 3px max(19px,var(--edge-left))}
+ .letterTools img{width:73px;height:34px}
+ .stationery{padding-block:19px 27px}
+ #dialog.letterView h1{font-size:30px}
+ .letterhead{display:none}
+}

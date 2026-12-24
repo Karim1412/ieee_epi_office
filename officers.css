@@ -1,0 +1,106 @@
+#dialog.officersView{
+ width:min(100%,1020px);height:min(798px,94cqh);background:#0d2139;color:#f9fbff;
+ display:flex;flex-direction:column;overflow:hidden;--gilt:#f9ce80;
+}
+.officerHead,.officerTabs,.unitHeading,.focusNav,.officeBody,.officerRoll,.spotlight,.officeTitle{display:flex;align-items:center}
+.officerHead{min-height:78px;padding:11px 68px 10px 28px;gap:23px}
+.officerHead>img{width:100px;height:auto;display:block;mix-blend-mode:screen}
+.officersView .officerHead h1{margin:0!important;padding-left:23px;border-left:1px solid #ffffff45;line-height:1.12;font-size:clamp(1.5rem,3.3cqw,2rem);letter-spacing:-.035em}
+.officerHead em{color:var(--gilt);font-style:normal;font-weight:450}
+.officerTabs{flex-shrink:0;background:#08192d;border-top:1px solid #d5e4f421;box-shadow:0 1px #ffffff1a;justify-content:space-evenly}
+.officerTabs button{flex:1;border-radius:0;padding:0 10px;min-height:53px;color:#c8d3e3;gap:9px;font-size:1rem;white-space:nowrap}
+.officerTabs button:first-child{flex:1.58}
+.officerTabs b{display:none}
+.officerTabs button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -3px var(--unit);background:#ffffff0f}
+.officerTabs i{width:9px;height:9px;border-radius:50%;background:var(--unit)}
+.officeBody{flex:1;min-height:0;align-items:stretch}
+.spotlight{flex:1 1 50%;min-width:0;justify-content:center;flex-direction:column;position:relative;
+ padding:clamp(12px,3.2cqh,32px) clamp(16px,3cqw,37px) 17px;gap:15px;
+ background:radial-gradient(ellipse at 30% 18%,#254b70 0%,#162e4a 56%,#0a1d35 100%)}
+.spotlight:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(125deg,#d3e5ff0a 0 1px,transparent 1px 15px)}
+.portrait{padding:0;position:relative;max-width:100%;aspect-ratio:4/5;min-height:0;height:calc(100% - 82px);width:auto;border-radius:3px;cursor:zoom-in;box-shadow:0 14px 38px #0006,0 0 0 1px #f6f5ff74;overflow:hidden;background:#102338;flex:0 1 auto}
+.portrait.honored{box-shadow:0 15px 40px #0007,0 0 0 3px #132336,0 0 0 5px #eac078}
+.portrait img{object-fit:contain;width:100%;height:100%;display:block;animation:arrive .23s ease}
+.portrait span{position:absolute;bottom:12px;right:12px;background:#0a203ddb;border:1px solid #ffffff50;border-radius:50%;height:38px;width:38px;display:grid;place-items:center}
+.portrait span svg{width:19px;height:19px}
+.focusNav{width:min(100%,416px);flex:none;justify-content:space-between;gap:9px;padding-top:6px;z-index:1}
+.officeTitle{flex-direction:column;gap:2px;text-align:center}
+.officeTitle strong{font:600 clamp(1.14rem,2cqw,1.55rem)/1.14 Georgia,serif;color:white}
+.officeTitle span{font-size:.9rem;color:var(--accent);font-weight:570}
+.honored+.focusNav .officeTitle span{color:var(--gilt)}
+.officerRoll{flex:1 1 50%;align-items:stretch;flex-direction:column;background:#f9f9f5;color:#142f47;padding:clamp(15px,2.9cqh,27px) clamp(16px,2.1cqw,30px);min-width:0;justify-content:center;gap:14px}
+.unitHeading{gap:15px;justify-content:flex-start}
+.unitHeading h2{font-size:clamp(1.25rem,2.28cqw,1.65rem);line-height:1.12;letter-spacing:-.04em}
+.officerLogo{width:75px;max-height:52px;object-fit:contain}
+.unitList{overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain}
+.who{isolation:isolate;flex:0 0 auto;width:100%;min-height:55px;background:none;color:#17344c;
+ border-radius:8px;justify-content:flex-start;padding:7px 10px;gap:11px;font-size:1rem;line-height:1.24;text-align:left;font-weight:610}
+.who img{width:41px;height:47px;object-fit:cover;object-position:50% top;border-radius:4px;flex-shrink:0}
+.who small{margin-left:auto;text-align:right;font-size:.89rem;line-height:1.2;color:#4d6378;font-weight:500}
+.who.chair,.who.counselor{background:#f0e8d5}
+.who.chair small,.who.counselor small{color:#775516;font-weight:700}
+.who.chair img,.who.counselor img{width:50px;height:60px;box-shadow:0 0 0 2px #c29042}
+.who[aria-pressed=true]{background:#102d48;color:white;box-shadow:inset 4px 0 var(--accent)}
+.who[aria-pressed=true] small{color:#d3e6f8}
+.who:is(.chair,.counselor)[aria-pressed=true] small{color:#fddd9f}
+.who:is(.chair,.counselor)[aria-pressed=true]{box-shadow:inset 4px 0 #eabe6d}
+.rosterEvents{color:#104978;align-self:flex-start;padding:0 11px}
+.rosterEvents svg{width:19px}
+@keyframes arrive{from{opacity:.5;transform:scale(.99)}to{opacity:1;transform:none}}
+@media(hover:hover){.officerTabs button:hover{background:#253d5a}.who[aria-pressed=false]:hover{background:#dfeaf1}.rosterEvents:hover{background:#e5edf5}}
+@container (max-width:880px) or (max-height:755px){
+ .officerHead{min-height:65px;padding-left:18px;gap:15px}.officerHead>img{width:78px}
+ .officerTabs button{min-height:46px}.officerRoll{padding:15px;gap:10px}
+ .who{padding:5px 8px;font-size:.94rem;gap:9px;min-height:51px}.who img{width:34px;height:40px}.who:is(.chair,.counselor) img{width:42px;height:51px}.who small{font-size:.875rem}
+}
+@container (max-width:738px){
+ .officerTabs b{display:block}.officerTabs span{display:none}
+ .officerTabs button,.officerTabs button:first-child{flex:1;gap:5px;padding:0 3px;font-size:.89rem;min-height:45px}
+ .officerTabs i{width:6px;height:6px}
+}
+@container ((max-width:720px) and (orientation:portrait)) or (max-width:550px){
+ .officerHead{gap:12px;padding-left:14px}.officerHead img{width:69px}.officersView .officerHead h1{padding-left:12px;font-size:clamp(1.15rem,5.35cqw,1.6rem)}
+ .officeBody{display:block;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .spotlight{height:clamp(328px,49cqh,495px);padding:17px 15px 10px;gap:11px}
+ .spotlight:has(.honored){height:clamp(345px,53cqh,519px)}
+ .portrait{height:calc(100% - 67px)}
+ .focusNav{gap:6px;padding-top:3px}.officeTitle strong{font-size:1.1rem}
+ .officerRoll{padding:18px 13px;gap:11px}.who{min-height:54px}
+ .unitList{overflow:visible}.unitHeading h2{font-size:1.21rem}
+ .who small{max-width:30%}.unitHeading{gap:10px}.officerLogo{width:64px}
+}
+@container (max-width:385px){.officerHead>img{display:none}.officersView .officerHead h1{padding-left:0;border:none}.officerTabs i{display:none}.officerTabs button{font-size:.86rem}.who{font-size:.897rem}}
+@container (orientation:landscape) and (max-height:540px){
+ .officerHead{min-height:50px;padding-block:5px}.officerHead img{width:64px}
+ .officersView .officerHead h1{font-size:1.23rem}#dialog.officersView>.round{top:5px;right:9px}
+ .officerRoll{padding:10px 12px;gap:7px}.unitHeading h2{font-size:1.05rem}.unitHeading img{height:30px;width:51px}
+ .spotlight{padding:10px;gap:7px}.portrait{height:calc(100% - 52px)}
+ .focusNav{padding:0}.focusNav strong{font-size:1rem}.officeTitle span{font-size:.87rem}
+ .rosterEvents{min-height:38px}.who{padding:4px 8px;font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){.portrait img{animation:none}}
+
+#dialog.chalkView{padding:13px 20px 15px;width:min(95cqw,1070px,calc((95cqh - 119px)*1.536));overflow:visible;background:#10292e;color:#fff}
+#dialog.chalkView h1{font-size:1.35rem;letter-spacing:-.02em;text-align:left;margin:7px 0 20px 1px;color:#fff9e1}
+#dialog.chalkView>.round{top:8px;right:13px}
+.chalkFrame{position:relative;box-shadow:0 2px 2px #0005,0 0 0 4px #785035,0 0 0 6px #a87143;border:2px solid #422f20;aspect-ratio:1536/1000;margin:4px 6px 0;background:#1c3033}
+.chalkFrame canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.chalkControls{display:flex;align-items:center;gap:5px;margin-top:14px}
+.chalkControls span{font-size:1rem;margin-right:14px}
+.chalkControls button{background:#fff1;border-radius:40px;color:white;height:44px}
+.chalkControls [data-color]{width:44px;padding:0;flex:none}
+.chalkControls [data-color]:before{content:"";width:21px;height:21px;background:var(--chalk);border-radius:50%}
+.chalkControls [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--chalk)}
+.chalkControls .wipe{background:#fff1db;color:#15292c;margin-left:auto}
+@container (max-width:630px) or (max-height:510px){
+ #dialog.chalkView{padding:8px 12px 9px;width:min(97cqw,calc((94cqh - 107px)*1.536 + 26px))}
+ #dialog.chalkView h1{font-size:1.12rem;margin:7px 0 19px}
+ #dialog.chalkView>.round{right:6px;top:3px}
+ .chalkControls{margin-top:11px;gap:4px}.chalkControls span{display:none}.chalkControls .wipe{font-size:.879rem;padding:0 13px}
+}
+@container (orientation:landscape) and (max-height:410px){
+ #dialog.chalkView{width:min(98%,calc((100cqh - 67px)*1.536 + 95px));display:grid;grid-template-columns:1fr 82px;gap:6px;align-items:center;padding:9px}
+ #dialog.chalkView h1{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .chalkControls{flex-direction:column;gap:5px;margin-top:39px}.chalkControls .wipe{margin:auto;padding:4px;border-radius:9px}
+ #dialog.chalkView>.round{right:29px}
+}

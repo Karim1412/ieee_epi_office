@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1a2a">
+<meta name="application-name" content="IEEE EPI Office">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IEEE EPI Office">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" sizes="180x180" href="./art/icons/office-180.png">
+<script type="module" src="./js/landscape.js"></script>
+<script type="module" src="./js/install.js"></script>
+<title>IEEE EPI · The Office</title>
+<meta name="description" content="Step into the IEEE EPI Student Branch office in Sousse. See the awards, browse the photo album, explore chapter events, walk Kalb Badis and drive Akfix or RS3.">
+<link rel="icon" type="image/svg+xml" href="./art/mark.svg">
+<link rel="preload" href="./art/fonts/NotoKufiArabic-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="./office.css">
+<link rel="stylesheet" href="./circuits.css">
+<link rel="stylesheet" href="./officers.css">
+<link rel="stylesheet" href="./letter.css">
+<link rel="stylesheet" href="./activities.css">
+<link rel="stylesheet" href="./album.css">
+<link rel="stylesheet" href="./install.css">
+<link rel="preload" href="./photos/manifest.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="./js/three.js">
+</head><body>
+<div id="gameFrame">
+<main id="stage">
+<canvas id="view" aria-label="3D student branch office. Click or tap a displayed object. Drag to look around." tabindex="0"></canvas>
+<audio id="soundtrack" src="./audio/just-give-me-a-reason-cut.mp3" preload="metadata" loop></audio>
+<div class="vignette"></div>
+<div id="hud">
+ <div class="top left"><button id="guide" class="glass" title="Explore the office (M)" aria-label="Explore the office"><i data-i="compass"></i><span>Explore</span></button></div>
+ <div class="top right glass">
+  <button id="sound" aria-label="Sound effects" aria-pressed="true" aria-keyshortcuts="V" title="Mute sound effects (V)"><i data-i="volume"></i></button>
+  <button id="music" aria-label="Music" aria-pressed="true" aria-keyshortcuts="N" title="Pause music (N)"><i data-i="notes"></i></button>
+  <button id="full" aria-label="Full screen" title="Full screen (F)"><i data-i="expand"></i></button>
+  <button id="help" aria-label="Controls" title="Controls (H)"><i data-i="help"></i></button>
+ </div>
+ <div id="toast" role="status"></div>
+ <div id="reticle" hidden></div>
+ <div id="foot"><button id="action"><i data-i="door"></i><b>Open the door</b><kbd>E</kbd></button>
+ <div id="hint"></div></div>
+ <div class="stick" id="joystick" role="group" hidden aria-label="Movement joystick"><i data-i="motion"></i><span aria-hidden="true">Move</span></div>
+ <div class="stick" id="lookstick" role="group" hidden aria-label="Look joystick, tap center to level the camera"><i data-i="gaze"></i><span aria-hidden="true">Look</span></div>
+ <button id="leave" class="glass" hidden>Return to office</button>
+ <button id="bow" class="glass" hidden aria-label="Bow" title="Bow (B)">Bow</button>
+ <button id="park" class="glass" hidden aria-label="Reset rover" title="Reset rover"><i data-i="reset"></i></button>
+ <div id="telemetry" hidden></div>
+ <div id="tapspot"></div>
+</div>
+<div id="overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="heading" id="dialog"></section></div>
+<div id="zoom" hidden></div>
+<div id="loading"><img src="./art/brand.png" width="222" alt="IEEE EPI Student Branch"><div class="rail"><span></span></div><p>Opening the office</p></div>
+<noscript>Enable JavaScript to explore the IEEE EPI office.</noscript>
+</main>
+</div>
+<div id="turnPhone" role="status"><svg aria-hidden="true" viewBox="0 0 28 28" height="27" width="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="12" width="20" height="11" rx="2"/><path d="M8 16v3M3 10a10 10 0 0 1 17-4M3 4v6h6"/></svg>Turn your phone sideways</div>
+<dialog id="installApp" aria-labelledby="installTitle" aria-describedby="installTip">
+ <div class="appSheet">
+  <div class="appTitle">
+   <img src="./art/icons/office-192.png" width="54" height="54" alt="">
+   <div><small>IEEE EPI Student Branch</small><h2 id="installTitle" tabindex="-1" autofocus>Install the 3D office</h2></div>
+   <button id="skipApp" aria-label="Dismiss installation" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <p id="installTip">Add the game to your Home Screen and open it with one tap.</p>
+  <div id="installSteps" hidden tabindex="-1" aria-live="polite"></div>
+  <div class="appChoices">
+   <button type="button" id="installNow">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+    Install app
+   </button>
+   <button type="button" id="playWeb">Play in browser</button>
+  </div>
+ </div>
+</dialog>
+<script type="module" src="./js/game.js"></script>
+</body></html>

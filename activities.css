@@ -1,0 +1,170 @@
+/* Laptop and the shared event reader */
+#dialog.deskView{
+ width:min(100%,978px);isolation:isolate;border:9px solid #10151c;border-bottom:0;
+ box-shadow:0 0 0 2px #99a5af,0 24px 72px #0008;background:#0a345c;color:white;
+ display:flex;flex-direction:column;overflow:hidden
+}
+.deskView::before,.deskView::after{content:"";position:absolute;inset:0;z-index:-1}
+.deskView::before{background:linear-gradient(123deg,#05172e 3%,#0a3c6e 46%,#087895 100%)}
+.deskView::after{background:repeating-radial-gradient(ellipse at 92% 117%,transparent,transparent 16px,#9ce6ff35 17px,transparent 18px);mask-image:linear-gradient(-35deg,black,transparent 70%);transform:scale(1.4) rotate(-12deg)}
+.screenTop{display:flex;align-items:center;justify-content:space-between;padding:19px 83px 8px 32px;gap:15px;flex:none}
+.screenTop img{mix-blend-mode:screen;width:122px;display:block}
+.screenTop span{font-size:.81rem;font-weight:600;letter-spacing:.12em;color:#dcf3ff}
+.deskView .desktop{padding:clamp(25px,6cqh,70px) clamp(20px,4cqw,54px) clamp(40px,9cqh,98px);overflow:auto;scrollbar-width:thin}
+.deskView .desktop h1{font-size:clamp(1.92rem,4.6cqw,3.2rem)}
+.deskView .desktop p{color:#d9e8f3;max-width:44em;margin-top:.625rem}
+.appIcons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.7cqw,22px);margin-top:clamp(22px,5cqh,50px)}
+.appIcons button{border-radius:13px;padding:0;flex-flow:column;gap:0;font-weight:530}
+.appIcons button span{display:grid;place-items:center;width:100%;height:clamp(80px,10cqw,120px);border-radius:14px;background:white;box-shadow:0 10px 22px #021d3d44;transition:transform .23s}
+.appIcons img{display:block;width:84%;height:68%;max-height:80px;object-fit:contain}
+.appIcons strong{margin:15px 0 4px;font-size:1.12rem}
+.appIcons small{font-size:.88rem;color:#e3eff8}
+.laptopBase{display:grid;place-items:center;position:relative;background:#11161f;height:33px;flex-shrink:0;border-bottom:5px solid #9ca6b0}
+.laptopBase span{border:.8px solid #baddf7;background:#0f5a92;padding:0 7px;font-size:.76rem;font-weight:700;transform:rotate(-2deg);letter-spacing:.06em;color:white}
+#dialog.eventsView{
+ width:min(100%,1180px);height:min(812px,94cqh);overflow:hidden;
+ display:flex;flex-direction:column;background:white;--faint:#e2e8ef;--soft:#f2f6fa;
+}
+.eventHeader{display:flex;position:relative;align-items:center;background:#0b213a;color:white;padding:11px 78px 11px 19px;gap:25px;flex:none}
+.eventHeader .homeKey{color:#dcf1ff;gap:10px;padding:0 12px 0 5px}
+.homeKey svg{width:19px}
+.eventHeader nav{display:flex;align-items:center;gap:4px}
+.eventHeader nav button{min-width:64px;color:#cfdfef;min-height:40px;border-radius:9px;padding:0 15px;font-weight:680}
+.eventHeader nav button[aria-pressed=true]{background:#fff;color:#0b2842}
+#dialog.eventsView>.round{top:12px;right:16px}
+.eventBody{flex:1;min-height:0;display:grid;grid-template-columns:clamp(330px,34%,395px) minmax(0,1fr)}
+.activityIndex{min-height:0;display:flex;flex-flow:column;border-right:1px solid var(--faint)}
+.intro{padding:24px 23px 0;flex-shrink:0}
+.masthead{display:flex;align-items:center;gap:15px}
+.masthead img{width:33%;height:63px;object-fit:contain}
+#dialog .masthead h1{font-size:clamp(1.1rem,1.67cqw,1.45rem);letter-spacing:-.03em;text-wrap:initial;margin:4px 0 0}
+.masthead .kicker{color:var(--book);font-size:.75rem}
+.intro p{line-height:1.46;margin-top:15px}
+.indexLinks{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:.88rem;font-weight:670}
+.indexLinks a,.sources a{display:flex;align-items:center;min-height:40px;gap:7px;color:#035f90;text-underline-offset:3px}
+.indexLinks svg,.sources svg{width:17px;height:17px}
+.filters{display:flex;align-items:center;gap:5px;padding:9px 17px 15px;border-bottom:1px solid var(--faint);flex-shrink:0}
+.filters button{color:#30465b;background:var(--soft);border-radius:8px;min-height:40px;flex:auto;white-space:nowrap;font-size:.88rem;padding:0 9px}
+.filters button[aria-pressed=true]{color:white;background:var(--book)}
+.activityList,.activityDetail{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
+.activityList{padding:7px 10px 15px}
+.activityList button{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;padding:12px 13px;text-align:left;border-radius:10px}
+.activityList button[aria-pressed=true]{background:color-mix(in srgb,var(--book) 9%,white);box-shadow:inset 3px 0 var(--book);color:var(--book)}
+.activityList img,.dateMark{object-fit:cover;width:72px;height:55px;flex-shrink:0;border-radius:6px;background:#e5edf5}
+.dateMark{display:grid;place-items:center;color:#344b60;font-weight:670;font-size:.85rem}
+.activityList button b{font-size:.97rem;line-height:1.25;font-weight:665}
+.activityList small{font-size:.83rem;font-weight:500;color:#516276;display:block;margin-top:5px}
+.activityDetail{background:#fff;display:flex;flex-flow:column}
+.activityMedia,.activityPoster{position:relative;display:flex;flex-flow:column;flex:1 0 210px;min-height:210px;background:#09192a;color:white}
+.activityPic{position:relative;min-height:0;flex:1;overflow:hidden;isolation:isolate}
+.activityPic:before,.activityPic:after{position:absolute;inset:-27px;content:"";z-index:-1}
+.activityPic:before{background-image:var(--background);background-size:cover;filter:blur(23px);opacity:.38}
+.activityPic:after{background:linear-gradient(0deg,#081823ab,transparent 30%)}
+.eventPic{position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in;touch-action:pan-y}
+.eventPic span{right:12px;top:12px}
+.activityMedia .pager{padding:6px 0;gap:19px}
+.activityMedia .round{width:40px;min-height:40px;height:40px}
+.activityPoster{background:linear-gradient(145deg,var(--book),#081d34);align-items:center;justify-content:center;gap:19px}
+.activityPoster>div{background:#fff;padding:18px 22px;border-radius:9px;display:flex}
+.activityPoster img{max-width:222px;height:76px;object-fit:contain}
+.activityPoster span{letter-spacing:.08em;font-weight:630}
+.eventText{padding:clamp(19px,3cqh,31px) clamp(20px,3cqw,37px) 9px}
+.eventText,.eventFoot{flex-shrink:0}
+.eventText h2{font-size:clamp(1.48rem,2.2cqw,2rem);letter-spacing:-.038em;line-height:1.1;margin:8px 0 11px;text-wrap:balance}
+.eventMeta{color:var(--book);font-size:.91rem;line-height:1.4;font-weight:670}
+.eventText p{line-height:1.54}
+.sources{display:flex;align-items:center;gap:7px 17px;flex-wrap:wrap;margin-top:6px;font-size:.88rem;font-weight:645}
+.localCredit{display:block;color:#52697d;margin-bottom:7px;font-size:.83rem}
+.eventFoot{display:flex;align-items:center;justify-content:flex-end;background:#f7f9fb;padding:10px 25px;border-top:1px solid var(--faint)}
+.eventFoot>button{display:none;color:var(--blue);padding:0 2px;gap:7px}
+.eventFoot>button svg{width:18px}
+.eventNav{display:flex;gap:15px;align-items:center;font-variant-numeric:tabular-nums;font-size:.91rem;font-weight:570}
+.eventNav .round{width:42px;height:42px;background:#fff;box-shadow:none;border-color:#c8d4e0;color:var(--ink)}
+@media(hover:hover){
+ .appIcons button:hover span{transform:translateY(-5px)}
+ .eventHeader button:hover{background:#254867}
+ .activityList button[aria-pressed=false]:hover,.eventNav .round:hover,.filters button[aria-pressed=false]:hover{background:#e9eff6}
+}
+@container (max-height:720px) and (min-width:761px){
+ .intro{padding:12px 18px 0}.intro p{display:none}
+ .masthead img{height:48px}.masthead .kicker{display:none}
+ .indexLinks{margin-top:1px}
+ .filters{padding:3px 12px 8px}.activityList{padding:6px}
+ .eventText{padding:16px 20px 6px}.eventText p{line-height:1.42}.eventText h2{margin:5px 0 7px}
+ .activityMedia,.activityPoster{flex-basis:200px;min-height:200px}
+ .eventFoot{padding:5px 20px}
+}
+@container (max-height:540px) and (orientation:landscape){
+ #dialog.deskView{border-width:5px}.deskView .desktop{padding:5px 27px 14px}
+ .screenTop{padding:8px 74px 5px 25px}.screenTop img{width:75px}.desktop p{display:none}
+ .deskView #heading{font-size:1.48rem}
+ .appIcons{margin-top:13px;gap:12px}.appIcons button span{height:clamp(55px,21cqh,90px)}
+ .appIcons strong{font-size:1rem;margin:8px 0 0}.laptopBase{height:24px;border-width:3px}
+ .eventHeader{padding-block:5px}
+ #dialog.eventsView>.round{top:4px;right:9px}
+ .eventBody{grid-template-columns:298px minmax(0,1fr)}
+ .intro{padding:9px 12px 0}
+ .masthead img{height:39px}.indexLinks{display:none}
+ .activityList img,.dateMark{width:53px;height:44px}
+ .activityList button{padding:9px;gap:10px}
+ .filters{padding:8px 8px 7px}.filters button{font-size:.84rem}
+ .activityMedia,.activityPoster{flex-basis:47cqh;min-height:165px}
+ .activityMedia .pager{padding:3px 0}
+ .activityMedia .eventPic span{width:32px;height:32px;right:7px;top:7px}
+}
+@container (max-width:760px) or ((max-height:540px) and (max-width:1100px) and (orientation:landscape)){
+ .eventHeader{padding:7px 50px 7px 6px;gap:4px}
+ #dialog.eventsView>.round{right:6px;top:7px;width:39px;height:39px;min-height:39px}
+ .eventHeader .homeKey{padding:0;min-width:31px;min-height:39px}
+ .eventHeader .homeKey span{display:none}
+ .eventHeader nav{gap:1px;flex:auto;justify-content:space-between}
+ .eventHeader nav button{min-width:0;min-height:39px;flex:auto;padding:0 3px;font-size:.85rem}
+ .eventBody{grid-template-columns:1fr}
+ .activityIndex{display:none;border:none}
+ .eventBody.listOnly .activityIndex{display:flex}
+ .eventBody.listOnly .activityDetail{display:none}
+ .eventFoot{justify-content:space-between;padding:7px 14px;gap:6px;position:sticky;bottom:0;z-index:1}
+ .eventFoot>button{display:inline-flex;font-size:.85rem}
+ .eventNav{gap:6px;font-size:.81rem}
+ .eventNav .round{width:38px;height:38px;min-height:38px}
+ .eventText{padding:19px 19px 10px}
+ .eventText h2{margin:6px 0 10px}
+ .eventText p{line-height:1.48}
+ .intro{padding:16px 17px 0}
+ .intro p{margin-top:9px}
+ .filters{padding:6px 12px 12px}.filters button{padding:0 6px}
+ .activityMedia,.activityPoster{min-height:180px;flex-basis:30cqh}
+ .activityMedia .pager{padding:5px}
+}
+@container (max-width:760px) and (orientation:portrait){
+ #dialog.deskView{border-width:5px}
+ .deskView .desktop{padding:11px 20px 24px}
+ .screenTop{padding:15px 20px 9px}.screenTop img{width:98px}.screenTop span{display:none}
+ .appIcons{grid-template-columns:repeat(6,1fr);gap:15px 10px;margin-top:21px}
+ .appIcons button{grid-column:span 3}
+ .appIcons button:nth-child(n+3){grid-column:span 2}
+ .appIcons button span{height:clamp(60px,11.5cqh,106px)}
+ .appIcons strong{margin:8px 0 2px;font-size:1rem}
+ .appIcons small{font-size:.83rem}
+ .activityDetail .eventMeta{font-size:.85rem}
+ .activityIndex .masthead img{max-width:120px}
+}
+@container (max-height:540px) and (max-width:1100px) and (orientation:landscape){
+ .intro p,.indexLinks,.masthead .kicker{display:none}
+ .intro{padding-block:5px 0}
+ .eventBody:not(.listOnly) .activityDetail{display:grid;grid-template-columns:46% 54%;grid-template-rows:minmax(0,1fr) auto}
+ .activityList{padding-inline:10px}
+ .activityMedia,.activityPoster{grid-row:1;min-height:0}
+ .activityPoster img{width:120px;height:auto;max-height:65px}
+ .eventText{overflow:auto;padding:11px 15px;scrollbar-width:thin;overscroll-behavior:contain}
+ .eventText p{line-height:1.4}
+ .eventText h2{font-size:1.23rem}
+ .eventFoot{grid-column:1/-1;padding:3px 15px}
+}
+@container (max-width:360px){
+ .eventNav{gap:4px;font-size:.77rem}
+ .eventFoot{padding:5px 8px}.eventFoot>button svg{display:none}
+ .activityList button{padding:10px 7px;gap:10px}
+ .eventHeader nav button{font-size:.78rem;padding:0 2px}
+}
+@media(prefers-reduced-motion:reduce){.appIcons button:hover span{transform:none}}
