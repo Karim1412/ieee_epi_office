@@ -6,7 +6,7 @@ const silver = 0xc1c7cb, steel = 0x839098, graphite = 0x313740, ink = 0x10131a,
       white = 0xefece6, blue = 0x194ba3, brass = 0xce9042, rubber = 0x212126;
 const mirror = [-1, 1];
 
-function shop(T) {
+function shop(T,compact=false,parked=false) {
   const finish = (name, roughness, metalness, extras={}) =>
     new T.MeshStandardMaterial({name, vertexColors:true, roughness, metalness, ...extras});
   const metal = finish('Bead-blasted alloy', .32, .57);
@@ -57,7 +57,7 @@ function shop(T) {
 
   const box=(s,c,x,y,z,w,h,d,rot)=>part(new T.BoxGeometry(w,h,d),s,c,x,y,z,rot);
   const cyl=(s,c,x,y,z,rad,len,axis=null,steps=12,top=rad)=>
-    part(new T.CylinderGeometry(top,rad,len,steps),s,c,x,y,z,axis);
+    !(parked&&rad<6)&&part(new T.CylinderGeometry(top,rad,len,compact?Math.min(steps,rad<7?6:12):steps),s,c,x,y,z,axis);
   const tube=(s,c,x,y,z,outer,inner,len,axis=null,steps=20)=>{
     const geo=new T.CylinderGeometry(outer,outer,len,steps,1,true);
     const ring=side=>new T.RingGeometry(inner,outer,steps).rotateX(-q*side).translate(0,side*len/2,0);
@@ -65,10 +65,14 @@ function shop(T) {
     for(const side of mirror)part(ring(side),s,c,x,y,z,axis);
   };
   function wire(c,rad,points,steps=points.length*2){
+    if(parked)steps=4
+    else if(compact)steps=Math.max(4,Math.ceil(steps*.6));
     const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)));
-    part(new T.TubeGeometry(path,steps,rad,6,false),paint,c);
+    part(new T.TubeGeometry(path,steps,rad,compact?4:6,false),paint,c);
   }
   function screw(x,y,z,d=3.8){
+    if(parked)return
+    if(compact)return cyl(metal,silver,x,y+1.2,z,d,2.4,null,6);
     cyl(metal,steel,x,y+.55,z,d*1.24,1.2,null,10);
     cyl(metal,silver,x,y+1.6,z,d,1.45,null,6,d*.87);
     cyl(mat,ink,x,y+2.4,z,d*.46,.16,null,6);
@@ -84,6 +88,7 @@ function shop(T) {
 
   // A custom, local texture contains only printed robot markings, never photographs.
   function print(w,h,draw,x,y,z,W,H) {
+    if(parked)return // the near model supplies the exact printing at both distances
     const canvas=document.createElement('canvas');
     canvas.width=w; canvas.height=h;
     const g=canvas.getContext('2d');
@@ -94,7 +99,7 @@ function shop(T) {
     const m=finish('Screen print', .48,.05,{map:tex, alphaTest:.45, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1});
     part(new T.PlaneGeometry(W,H),m,0xffffff,x,y,z,UP);
   }
-  return {part,finishParts,box,cyl,tube,wire,screw,slab,print,metal,paint,mat,lamp};
+  return {compact,parked,part,finishParts,box,cyl,tube,wire,screw,slab,print,metal,paint,mat,lamp};
 }
 
 function wheel(T,s) {
@@ -116,6 +121,35 @@ function wheel(T,s) {
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(idx);geo.computeVertexNormals();
     part(geo,surface,tint);
+  }
+  if(s.parked){
+    section([[-36,38],[-39,70],[-29,84],[29,84],[39,70],[36,38]],mat,0x1a1b1e,16)
+    for(let i=0;i<14;i++){
+      const a=tau*i/14
+      box(mat,0x27282b,0,84*Math.cos(a),84*Math.sin(a),74,13,19,[a,0,.04])
+    }
+    cyl(metal,0x3162c9,0,0,0,44,72,X,12)
+    cyl(metal,silver,37,0,0,10,5,X,6)
+    return finishParts('Off-road wheel')
+  }
+  if(s.compact){
+    // Continuous sidewall, full-sized blue hub, alternating shoulder blocks.
+    section([[-34,39],[-38,50],[-37,73],[-30,80],[30,80],[37,73],[38,50],[34,39]],mat,0x1a1b1e,24)
+    for(let i=0;i<18;i++){
+      const a=tau*i/18
+      for(const k of [-1,1])box(mat,i%2?0x26272a:0x29292d,19*k,83*Math.cos(a),83*Math.sin(a),36,15,20,[a,.19*k,0])
+    }
+    cyl(metal,0x1b252d,0,0,0,44,54,X,16)
+    tube(paint,0x103676,29,0,0,44.3,37.9,12,X,20)
+    tube(metal,0x7e97bd,36.2,0,0,44,41.8,.62,X,20)
+    cyl(paint,0x123879,30,0,0,16,11.5,X,12,14)
+    for(let i=0;i<6;i++){
+      const a=tau*i/6
+      box(paint,blue,30,26*Math.cos(a),26*Math.sin(a),8,28,9,[a,.09,-.06])
+      cyl(metal,silver,36,11*Math.cos(a),11*Math.sin(a),1.6,2.6,X,6)
+    }
+    cyl(metal,silver,36,0,0,8.4,5.5,X,6)
+    return finishParts('Off-road wheel')
   }
   section([[-29,40],[-35,43],[-38,50],[-39,61],[-37,73],[-32,78],[-22,80],
     [22,80],[32,78],[37,73],[39,61],[38,50],[35,43],[29,40]],mat,0x1a1b1e);
@@ -191,7 +225,7 @@ function chassis(T,s,open) {
     box(metal,steel,sign*128,53,0,11,5,483);
     box(metal,silver,sign*130,106,0,11,4,483);
     box(metal,0x383e46,sign*136,81,0,2,4,430);
-    for(let i=-2;i<=2;i++){
+    if(!s.compact)for(let i=-2;i<=2;i++){
       const z=i*36;
       cyl(metal,0x555b60,sign*136,94,z,4.1,2.6,X,9);
       cyl(metal,ink,sign*137.4,94,z,1.9,1.1,X,6);
@@ -203,6 +237,8 @@ function chassis(T,s,open) {
       // Silver metal can motors across each axle with vent windows, strain relief and gearboxes.
       cyl(metal,steel,x*148,91,z,11.5,49,X,12);
       cyl(metal,brass,x*145,91,z,15.5,9,X,10);
+      if(s.parked)continue
+      if(s.compact){cyl(metal,silver,x*75,91,z,31.4,114,X,10);continue}
       cyl(metal,0xa4aab1,x*115,91,z,28,32,X,18);
       cyl(metal,0x76838d,x*98,91,z,29,5,X,18);
       cyl(metal,silver,x*61,91,z,31.4,68,X,22);
@@ -306,8 +342,8 @@ function shell(s,name) {
   },0,148.35,0,284,500);
 }
 
-export function makeRover(THREE, open=false, name='Akfix') {
-  const s=shop(THREE);
+export function makeRover(THREE, open=false, name='Akfix', compact=false, parked=false) {
+  const s=shop(THREE,compact,parked);
   chassis(THREE,s,open);
   if(open)electronics(s);
   else shell(s,name);

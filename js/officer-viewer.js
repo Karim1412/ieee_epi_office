@@ -1,4 +1,4 @@
-import {gameBounds} from './landscape.js'
+import {gameBounds,handheld} from './landscape.js'
 import {units,unitName,groups,officers,accents} from './roster.js'
 import {chapters} from './chapters.js'
 
@@ -14,7 +14,7 @@ export function officerViewer({view,frame,icon,close,button,setPhotos}){
    <div class="unitList">${groups[group].map(({role,src,name},i)=>{
     const kind=role==='Chair'?'chair':role==='Counselor'?'counselor':''
     return `<button class="who ${kind}" data-do="selectOfficer" data-id="${i}" aria-pressed="${index===i}">
-      <img src="${src}" alt=""><span>${name}</span><small>${role}</small></button>`
+      <img ${handheld?'loading="lazy" decoding="async" ':''}src="${src}" alt=""><span>${name}</span><small>${role}</small></button>`
    }).join('')}</div>
    ${chapter?`<button class="rosterEvents" data-do="visit" data-id="${group}">${icon('book')} Browse ${group} events</button>`:''}`
  }

@@ -1,3 +1,4 @@
+import {handheld} from './landscape.js'
 import {T,pi,mat,mesh,draw,group,rod,cyl,ring,floorShadow,mats,invalidate} from './studio.js'
 
 // Table coordinates are in metres. The white pennant hangs in front of
@@ -51,7 +52,7 @@ function drape(t,v){
 function hang(g){
  const print=silk()
  for(const side of [1,-1]){
-  const geo=new T.PlaneGeometry(1,1,34,46)
+  const geo=new T.PlaneGeometry(1,1,handheld?20:34,handheld?26:46)
   const {position,uv}=geo.attributes
   for(let i=0;i<position.count;i++){
    const v=1-uv.getY(i),u=uv.getX(i)*2-1
@@ -65,6 +66,7 @@ function hang(g){
  }
  const hem=mat('#f3e1bf',{roughness:.5})
  const threads=[hem,mat('#fff8e3',{roughness:.57}),mat('#e0c9a3',{roughness:.62})]
+ const detail=group(g);detail.userData.zone='tassels'
  const trim=(edge,n,long)=>{
   let a=edge(0)
   for(let i=1;i<=n;i++){
@@ -74,20 +76,20 @@ function hang(g){
    const [x,y,z]=b
    const end=[x-.004*f+.002*Math.cos(i*3.1),y-len,z+.003*jitter]
    rod(g,b,end,long?.00128:.00095,threads[i%3],5)
-   if(long)rod(g,[x+.001,y-.002,z],[end[0]+.002,end[1]+.005,end[2]+.001],.00062,threads[(i+1)%3],4)
+   if(long)rod(detail,[x+.001,y-.002,z],[end[0]+.002,end[1]+.005,end[2]+.001],.00062,threads[(i+1)%3],4)
    a=b
   }
  }
  for(const side of [-1,1]){
-  trim(f=>drape(side,f*.695),38,false)
-  trim(f=>drape(side,.695+.305*f),43,true)
+  trim(f=>drape(side,f*.695),handheld?17:38,false)
+  trim(f=>drape(side,.695+.305*f),handheld?26:43,true)
  }
 }
 export function mountTableFlag(table,hit){
  const g=group(table,X,.803,Z,-.126)
  floorShadow(g,0,0,.244,.223,.84,.0012)
  const gilt=mat('#ebb258',{metalness:.72,roughness:.28,envMapIntensity:1.1})
- const lathe=points=>mesh(g,new T.LatheGeometry(points.map(([y,r])=>new T.Vector2(r,y)),36),gilt)
+ const lathe=points=>mesh(g,new T.LatheGeometry(points.map(([y,r])=>new T.Vector2(r,y)),handheld?20:36),gilt)
  cyl(g,.069,.006,mats.blackwood,0,.003,0)
  lathe([[.004,.067],[.006,.072],[.011,.073],[.018,.068],[.026,.055],[.03,.041],[.03,.038],[.027,.035],[.027,.032],[.032,.029],[.036,.02],[.041,.013],[.055,.009],[.056,.005]])
  ring(g,0,.014,0,.071,.0017,mats.brass).rotation.x=pi/2

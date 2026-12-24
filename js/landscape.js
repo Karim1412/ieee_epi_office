@@ -1,5 +1,10 @@
 // The game always measures the playing field, including when the phone
 // keeps its browser upright. No redirects or reloads on rotation.
+// A touch-enabled laptop with a fine primary pointer keeps the desktop renderer.
+export const handheld=typeof window!=='undefined'&&
+ (navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||
+  (navigator.maxTouchPoints>0&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(hover: hover)').matches))
 export const field={width:0,height:0,turned:false}
 export function layout(width,height,phone){
  const turned=phone&&height>width

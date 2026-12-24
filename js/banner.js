@@ -1,9 +1,10 @@
+import {handheld} from './landscape.js'
 import {T,pi,group,cyl,box,mesh,tex,basic,mats as m,floorShadow} from './studio.js'
 
 // Use the actual writing, red emblem and small #IEEE from the horizontal
 // placard in the portrait photo. The slight bend follows the creased paper.
 function signSurface(){
- const geo=new T.PlaneGeometry(1.016,.578,48,28)
+ const geo=new T.PlaneGeometry(1.016,.578,handheld?24:48,handheld?14:28)
  const {uv,position}=geo.attributes
  for(let i=0;i<uv.count;i++){
   const u=uv.getX(i),v=1-uv.getY(i)

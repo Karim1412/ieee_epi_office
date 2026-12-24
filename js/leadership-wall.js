@@ -1,4 +1,5 @@
 import {T,pi,group,box,ball,rod,plane,mesh,mat,basic,draw,fade,mats as m,invalidate} from './studio.js'
+import {handheld} from './landscape.js'
 import {groups,units,accents} from './roster.js'
 
 // One texture for all the prints, inscriptions and enamel panels. Only the
@@ -51,6 +52,19 @@ async function fillPrints(map,prints){
  manager.itemStart(token)
  const c=map.image.getContext('2d')
  c.imageSmoothingQuality='high'
+ // The wall uses one contact sheet. Portrait inspection still reads the full JPEG.
+ if(handheld){
+  try{
+   const {portraits}=await import('./mobile-art.js')
+   const im=new Image();im.decoding='async';im.src='./art/mobile/team.webp';await im.decode()
+   for(const {person,x,y,w,h} of prints){
+    const [sx,sy]=portraits[person.key]
+    const left=X(x-w/2),top=Y(y+h/2)
+    c.drawImage(im,sx,sy,198,248,left-1,top-1,X(x+w/2)-left+2,Y(y-h/2)-top+2)
+   }
+   map.needsUpdate=true;invalidate();manager.itemEnd(token);return
+  }catch{/* Load individual portraits if a stale deployment lacks the sheet. */}
+ }
  const load=async()=>{
   while(prints.length){
    const {person,x,y,w,h}=prints.shift()

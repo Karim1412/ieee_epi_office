@@ -2,7 +2,7 @@
  * IEEE EPI branch jacket. Chair pivot is at floor level under the backrest.
  * The supplied TextureLoader texture is the full, uncropped garment photo.
  */
-export function makeHoodie(THREE, texture) {
+export function makeHoodie(THREE, texture, compact=false) {
   const T = THREE;
   const { sin, cos, abs, sqrt, max, min, PI, exp } = Math;
   const tau = 2 * PI;
@@ -19,6 +19,10 @@ export function makeHoodie(THREE, texture) {
   const batch = () => ({ p: [], i: [], uv: [], c: [] });
   const cloth = batch(), print = batch(), metal = batch();
   function panel(b, cols, rows, point, flip = false, loop = false) {
+    if(compact&&cols>6){
+      cols=Math.max(6,Math.round(cols*.54))
+      rows=Math.max(3,Math.round(rows*.53))
+    }
     const start = b.p.length / 3;
     const stride = loop ? cols : cols + 1;
     for (let j = 0; j <= rows; j++) {
@@ -38,6 +42,7 @@ export function makeHoodie(THREE, texture) {
   }
   // Parallel-transport frames keep rolled edges smooth even around corners.
   function welt(path, segments, radius, shade = 1.28, b = cloth, sides = 5) {
+    if(compact){sides=4;segments=Math.max(4,Math.ceil(segments*.56))}
     const pts = Array.from({length: segments + 1}, (_, i) =>
       new T.Vector3().fromArray(path(i / segments)));
     let n = new T.Vector3(0, 0, 1), binormal;

@@ -1,6 +1,6 @@
-import {field,gamePoint} from './landscape.js'
+import {field,gamePoint,handheld} from './landscape.js'
 import {T,pi,V,world,lightRig,studioLights,invalidate,repaint,mats,basic,group,mesh} from './studio.js'
-import {assemble,door,otherDoor,doorOpen,doorStart,cars,hits,blockers,things} from './office.js'
+import {assemble,assembly,door,otherDoor,doorOpen,doorStart,cars,hits,blockers,things} from './office.js'
 import {wireUI,show,showing,hide,modalKey,notify,icon,$} from './interface.js'
 import {title,chapters} from './stories.js'
 import {bindStick} from './sticks.js'
@@ -19,6 +19,42 @@ let px=0,pz=4.05,yaw=0,pitch=-.15,fov=59,zoom=0,step=0,bob=0,stepCounter=0
 let drag=null,jx=0,jy=0,lookX=0,lookY=0,mouse=null,path=[],paused=false,frameDirty=true,refresh=0,clock=0,still=false
 let reach=false,lamp=true,seatHeading=0,deskOn=mats.warm,deskOff=basic('#918879')
 const releaseSticks=[]
+let mobile=null,quality=null,thumb=null,ratio=0,aimAt=0,telemetryAt=0,pendingAim=false
+let moveU=0,moveV=0,turnU=0,turnV=0,panX=0,panY=0
+function resolution(settled,force=false){
+ if(!quality||cpuMode)return
+ const {width:w,height:h}=field
+ const next=quality.ratio(w,h,devicePixelRatio,settled)
+ if(force||Math.abs(ratio-next)>.002){
+  ratio=next;renderer.setDrawingBufferSize(w,h,next)
+ }
+}
+function drawFrame(moving,now){
+ if(mobile){
+  quality.sample(now,moving)
+  resolution(!moving)
+  mobile.update(camera,drive,quality.economical)
+ }
+ renderer.render(world,camera,moving&&cpuMode)
+}
+function clearMotion(){
+ moveU=moveV=turnU=turnV=jx=jy=lookX=lookY=panX=panY=0
+ aimAt=telemetryAt=0;pendingAim=false
+ quality?.reset()
+}
+function updateThumbs(dt){
+ jx=thumb(jx,moveU,dt);jy=thumb(jy,moveV,dt)
+ lookX=thumb(lookX,turnU,dt);lookY=thumb(lookY,turnV,dt)
+ if(!panX&&!panY)return false
+ const alpha=1-Math.exp(-dt*65)
+ const x=Math.abs(panX)<.0008?panX:alpha*panX
+ const y=Math.abs(panY)<.0008?panY:alpha*panY
+ panX-=x;panY-=y
+ if(drive){drive.orbit+=x;drive.elev=clamp(drive.elev+y,.29,1.93)}
+ else{yaw+=x;pitch=clamp(pitch+y,-1.427,1.30)}
+ return true
+}
+const shadowChange=()=>{if(!handheld||cpuMode)renderer.shadowMap.needsUpdate=true}
 const down=(...names)=>names.some(k=>keys.has(k))?1:0;
 const normAng=a=>Math.atan2(Math.sin(a),Math.cos(a))
 function progress(p){loading.querySelector('.rail span').style.width=Math.round(100*p)+'%'}
@@ -32,9 +68,13 @@ function resize(){
  const w=field.width,h=field.height;camera.aspect=w/h;
  drag=null;mouse=null
  for(const release of releaseSticks)release()
- const budget=touch()?1460000:2610000
- renderer.setPixelRatio(Math.min(1.55,devicePixelRatio||1,Math.sqrt(budget/(w*h))))
- renderer.setSize(w,h,false)
+ if(handheld)clearMotion()
+ if(handheld&&!cpuMode)resolution(true,true)
+ else{
+  const budget=touch()?1460000:2610000
+  renderer.setPixelRatio(Math.min(1.55,devicePixelRatio||1,Math.sqrt(budget/(w*h))))
+  renderer.setSize(w,h,false)
+ }
  if(!inside&&!entering){initial();door.rotation.y=doorGoal=startAngle()}
  document.body.classList.toggle('touch',touch());if(complete)setMode();invalidate()
 }
@@ -115,6 +155,7 @@ function cameraView(){
  fov=goal;camera.fov=clamp(goal-zoom,33,83);camera.updateProjectionMatrix();camera.updateMatrixWorld()
 }
 function resetInputs(){
+ if(handheld)clearMotion()
  keys.clear();drag=null;mouse=null;path=[];for(const release of releaseSticks)release();canvas.style.cursor='grab';motor(0);
 }
 function enter(instant=false){
@@ -122,6 +163,7 @@ function enter(instant=false){
  fx('door');initial();doorGoal=doorOpen;entering=.001;inside=true;closeAfterEntry=true;
  startPose={px,pz,yaw,pitch,fov,angle:door.rotation.y}
  setMode();if(instant||reduced)advanceEntry(2)
+ if(handheld)invalidate()
 }
 let startPose
 function walkingTips(){
@@ -137,7 +179,7 @@ function advanceEntry(dt){
  px=lerp(startPose.px,endX,t);pz=lerp(startPose.pz,3.323,t)
  yaw=lerp(startPose.yaw,-Math.atan2(.137-endX,3.433),t)
  pitch=lerp(startPose.pitch,-.136,t);bob=reduced?0:.018*Math.sin(t*pi*3)
- if(entering>=1){entering=0;mouse=null;setMode();renderer.shadowMap.needsUpdate=true;
+ if(entering>=1){entering=0;mouse=null;setMode();shadowChange();
  if(!drive&&!seat)walkingTips()
  }
 }
@@ -249,13 +291,13 @@ function walk(dt){
  let moved=Math.hypot(px-ox,pz-oz)
  if(moved>.00001){
  step+=moved;stepCounter+=moved;if(stepCounter>.56){stepCounter=0;fx('step',Math.sin(step*5.5)*.33)}
- bob=reduced?0:.015*Math.sin(step*11)
- }else{if(path.length)path=[];bob*=.7}
+ bob=reduced?0:(handheld?.008:.015)*Math.sin(step*11)
+ }else{if(path.length)path=[];bob*=handheld?Math.exp(-dt*22):.7}
  return !!(moved||lr||ud||Math.abs(bob)>.001)
 }
 function park(v){
  v.g.position.copy(v.home);v.g.rotation.y=v.angle;v.model.userData.motion?.rest();v.showFront=false
- renderer.shadowMap.needsUpdate=true
+ shadowChange()
 }
 function followDog(car){
  car.elev=.53;car.orbit=-.19;car.showFront=false
@@ -311,7 +353,11 @@ function driveTick(dt){
  }else{if(Math.abs(car.speed)>.25)fx('click');car.speed=d=0}
  const posing=gait?.pose(dt,d,turn)
  motor(Math.abs(car.speed)+Math.abs(steer)*.28)
- $('telemetry').textContent=car.name+'   /   '+car.distance.toFixed(1)+' m'
+ if(!handheld||clock>=telemetryAt){
+  telemetryAt=clock+90
+  const s=car.name+'   /   '+car.distance.toFixed(1)+' m'
+  if($('telemetry').textContent!==s)$('telemetry').textContent=s
+ }
  return !!(turn||d||gas||posing)
 }
 function leave(){
@@ -323,14 +369,18 @@ function leave(){
 function reset(){
  if(drive){resetInputs();park(drive);drive.speed=drive.orbit=drive.distance=0;drive.elev=.69;if(drive.id==='badis')followDog(drive);invalidate();return}
  things.carton.set(false);returnState=null
- inside=seat=closeAfterEntry=false;entering=zoom=bob=0;resetInputs();initial();door.rotation.y=doorGoal=startAngle();otherDoor.rotation.y=-2.18;setMode();renderer.shadowMap.needsUpdate=true;invalidate()
+ inside=seat=closeAfterEntry=false;entering=zoom=bob=0;resetInputs();initial();door.rotation.y=doorGoal=startAngle();otherDoor.rotation.y=-2.18;setMode();shadowChange();invalidate()
 }
 function loop(now){
  requestAnimationFrame(loop)
  if(paused||document.hidden||installApp.open){clock=now;return}
  let dt=Math.min(.09,(now-clock)/1000)||.016;clock=now;
  let changed=repaint();
- if(things.carton.animate(reduced?1:dt)){changed=true;renderer.shadowMap.needsUpdate=true}
+ if(handheld){
+  if(still&&!frameDirty&&!changed&&!keys.size&&!path.length&&!entering&&!moveU&&!moveV&&!turnU&&!turnV&&!panX&&!panY&&!drive&&Math.abs(doorGoal-door.rotation.y)<.0004)return
+  if(updateThumbs(dt))changed=true
+ }
+ if(things.carton.animate(reduced?1:dt)){changed=true;if(!handheld)renderer.shadowMap.needsUpdate=true}
  if(!entering&&(lookX||lookY)){
   mouse=null
   if(drive){
@@ -360,16 +410,21 @@ function loop(now){
   door.rotation.y=prev;otherDoor.rotation.y=-prev;doorGoal=doorGoal?0:doorOpen;path=[]
   notify('Step back to let the doors swing.')
  }
- changed=true;if(Math.abs(dif)<.19||!cpuMode)renderer.shadowMap.needsUpdate=true
+ changed=true;if(!handheld&&(Math.abs(dif)<.19||!cpuMode))renderer.shadowMap.needsUpdate=true
  }
- if(moved&&drive&&!cpuMode)renderer.shadowMap.needsUpdate=true
+ if(moved&&drive&&!cpuMode&&!handheld)renderer.shadowMap.needsUpdate=true
  }
- if(changed||frameDirty||(!still&&now-refresh>135)){
+ if(changed||frameDirty||(!still&&now-refresh>(handheld?430:135))){
  const motion=changed||frameDirty
  cameraView()
- if(!motion&&drive)renderer.shadowMap.needsUpdate=true
- renderer.render(world,camera,motion&&cpuMode);aimUI()
+ if(!motion&&(drive||(cpuMode&&handheld)))shadowChange()
+ drawFrame(motion,now)
+ if(!handheld||!motion||now>=aimAt){aimUI();aimAt=now+48;pendingAim=false}
+ else pendingAim=!drive&&!entering&&inside
  still=!motion;if(motion)refresh=now;frameDirty=false
+ }else if(pendingAim&&now>=aimAt){
+  // A final hit test after a short swipe cannot wait for the detail redraw.
+  pendingAim=false;aimUI();aimAt=now+48
  }
 }
 function startInputs(){
@@ -404,7 +459,9 @@ function startInputs(){
  if(!drag.moved)return;
  drag.x=p.x;drag.y=p.y;
  let f=clamp(2.45/field.height,.0027,.0056)*(touch()?1.32:1)
- if(drive){drive.orbit+=x*f;drive.elev=clamp(drive.elev+y*f,.29,1.93)}
+ if(handheld&&e.pointerType==='touch'){
+  panX+=x*f;panY+=y*f
+ }else if(drive){drive.orbit+=x*f;drive.elev=clamp(drive.elev+y*f,.29,1.93)}
  else{yaw+=x*f;pitch=clamp(pitch+y*f,-1.427,1.30)}
  frameDirty=true;
  })
@@ -419,11 +476,12 @@ function startInputs(){
  canvas.addEventListener('contextmenu',e=>e.preventDefault())
  const available=()=>!paused&&!showing()
  releaseSticks.push(bindStick(joy,(u,v)=>{
-  jx=u;jy=v
+  if(handheld){moveU=u;moveV=v;if(!u)jx=0;if(!v)jy=0}
+  else{jx=u;jy=v}
   if(u||v){mouse=null;path=[]}
   if(!inside&&v<-.28)enter()
  },available))
- releaseSticks.push(bindStick(look,(u,v)=>{lookX=u;lookY=v},available,()=>{
+ releaseSticks.push(bindStick(look,(u,v)=>{if(handheld){turnU=u;turnV=v;if(!u)lookX=0;if(!v)lookY=0}else{lookX=u;lookY=v}},available,()=>{
   if(entering)return
   if(drive){
    if(drive.id==='badis')followDog(drive)
@@ -457,20 +515,44 @@ function startInputs(){
  keys.add(k)
  })
  window.addEventListener('keyup',e=>keys.delete(e.code))
- wireUI({fx,reset,inspect,drive:driveCar,pause(){resetInputs();paused=true},unpause(){
+ wireUI({fx,reset,inspect,drive:driveCar,quality,cpuMode,changeQuality(mode){
+  if(!quality?.choose(mode))return
+  if(cpuMode)renderer.setMode?.(mode)
+  try{localStorage.setItem('epi:quality:'+location.pathname,mode)}catch{}
+  frameDirty=true;invalidate()
+ },pause(){resetInputs();paused=true},unpause(){
   paused=false;invalidate();clock=performance.now();setMode()
  }})
 }
 async function boot(){
  progress(.09)
- const options={alpha:false,antialias:true,powerPreference:'high-performance'}
+ const tools=handheld?await import('./mobile-quality.js'):null
+ const options={alpha:false,antialias:!handheld||tools.qualityControl(navigator).level>=4,powerPreference:'high-performance'}
  const gl=canvas.getContext('webgl2',options)||canvas.getContext('webgl',options)
  renderer=gl?new T.WebGLRenderer({canvas,context:gl,...options}):await(await import('./software.js')).cpu(canvas)
  cpuMode=!!renderer.isCPU;
+ if(handheld){
+  quality=tools.qualityControl(navigator,cpuMode);thumb=tools.thumb
+  document.documentElement.classList.add('portable')
+  try{quality.choose(localStorage.getItem('epi:quality:'+location.pathname))}catch{}
+  if(cpuMode)renderer.setMode?.(quality.mode)
+ }
  studioLights(renderer,touch());progress(.18)
  const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve;T.DefaultLoadingManager.onProgress=(name,n,total)=>progress(.22+.7*n/total)})
- assemble();resize();await Promise.race([loaded,new Promise(r=>setTimeout(r,14000))])
- complete=true;setMode();startInputs();initial();cameraView();renderer.render(world,camera,false);progress(1)
+ if(handheld){
+  // Keep one manager item open across yields, so early texture loads cannot
+  // signal completion while the rest of the room is still being constructed.
+  T.DefaultLoadingManager.itemStart('assembly')
+  try{
+   if(!cpuMode)mobile=(await import('./mobile-scene.js')).preparePhone()
+   for(const _ of assembly())await tools.nextTask()
+   if(mobile)await mobile.build()
+  }finally{T.DefaultLoadingManager.itemEnd('assembly')}
+ }else assemble()
+ resize()
+ await Promise.race([loaded,new Promise(r=>setTimeout(r,14000))])
+ if(mobile){progress(.95);await mobile.warm(renderer,camera)}
+ complete=true;setMode();startInputs();initial();cameraView();drawFrame(false,performance.now());progress(1)
  requestAnimationFrame(()=>{loading.classList.add('loaded');window.dispatchEvent(new Event('office:ready'));setTimeout(()=>loading.hidden=true,450);clock=performance.now();still=true;frameDirty=false;repaint();requestAnimationFrame(loop)})
 }
 boot().catch(err=>{console.error(err);loading.querySelector('p').textContent='The room could not load.';let retry=document.createElement('button');retry.className='primary';retry.textContent='Reload office';retry.onclick=()=>location.reload();loading.append(retry)})

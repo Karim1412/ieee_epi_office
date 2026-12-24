@@ -1,3 +1,4 @@
+import {handheld} from './landscape.js'
 import {T,V,lightRig} from './studio.js';
 // The same object transforms, camera, hit tests and appearance on devices lacking a GPU context.
 export async function cpu(canvas){
@@ -8,8 +9,8 @@ export async function cpu(canvas){
  const red=v=>Math.min(255,Math.round(255*T.ColorManagement.fromWorkingColorSpace(new T.Color(v,0,0),T.SRGBColorSpace).r))
  const ctx=canvas.getContext('2d',{alpha:false});
  const tm=new Map(),mc=new Map(),VP=new T.Matrix4(),sunVP=new T.Matrix4(),temp=new T.Matrix4(),frustum=new T.Frustum();
- const matrices=alloc(192),sw=1536,depth=alloc(sw*sw*4)
- const maxPixels=3000000,col=alloc(maxPixels*4),dep=alloc(maxPixels*4);
+ const matrices=alloc(192),sw=handheld?832:1536,depth=alloc(sw*sw*4)
+ const maxPixels=handheld?1100000:3000000,col=alloc(maxPixels*4),dep=alloc(maxPixels*4);
  let tmpcap=0,tmp=0
  function texture(t){
  if(!t||!t.image?.width)return {off:0,w:0,h:0}
@@ -48,9 +49,10 @@ export async function cpu(canvas){
  m.blending===T.AdditiveBlending?2:m.transparent?1:m.onBeforeCompile!==T.Material.prototype.onBeforeCompile&&m.map&&m.vertexColors?3:0,
  m.opacity,sh||m.side===T.DoubleSide?1:0,m.isMeshBasicMaterial?0:1,m.metalness||0,lightRig.lamp.intensity>.01?1:0)
  }
- let w=0,h=0
- return {isCPU:true,shadowMap:{needsUpdate:true},setPixelRatio(){},setSize(width,height){w=width;h=height},render(scene,camera,active=false){
- let f=Math.min(active?.6:1.55,Math.sqrt((active?287000:maxPixels)/(w*h)))
+ let w=0,h=0,mode='auto'
+ return {isCPU:true,setMode(value){mode=value},shadowMap:{needsUpdate:true},setPixelRatio(){},setSize(width,height){w=width;h=height},render(scene,camera,active=false){
+ const cap=handheld?(mode==='speed'?125000:mode==='detail'?285000:190000):287000
+ let f=Math.min(active?(handheld?(mode==='detail'?.93:.72):.6):1.55,Math.sqrt((active?cap:maxPixels)/(w*h)))
  let X=Math.ceil(w*f)-1,Y=Math.ceil(h*f)-1;
  if(canvas.width!==X||canvas.height!==Y){canvas.width=X;canvas.height=Y}
  scene.updateMatrixWorld();camera.updateMatrixWorld();VP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)

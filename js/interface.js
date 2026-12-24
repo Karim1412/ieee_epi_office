@@ -120,9 +120,15 @@ function showGuide(){
  '<button data-do="visit" data-id="'+k+'">'+(k==='letter'?icon('letter'):chapters[k]?'<i style="background:'+chapters[k].color+'"></i>':'')+title(k)+(seen.has(k)?icon('tick'):icon('right'))+'</button>').join('')+'</section>').join('')+'</div>'+
  '<footer><button data-do="reset" class="sub">'+icon('reset')+' Return to entrance</button><button data-do="close" class="primary">Back to room</button></footer>')
 }
+function graphicsSettings(){
+ if(!api.quality)return ''
+ const options=[['auto','Automatic'],['speed','Smooth'],['detail','High detail']]
+ const status=api.cpuMode?'Software rendering':api.quality.fps?'Last movement · '+api.quality.fps+' FPS':'WebGL'
+ return '<div class="mobileQuality"><label for="qualityMode">3D graphics <small>'+status+'</small></label><select id="qualityMode">'+options.map(([v,text])=>'<option value="'+v+'"'+(api.quality.mode===v?' selected':'')+'>'+text+'</option>').join('')+'</select></div>'
+}
 function controlsHelp(){
  id='help';
- frame('helpView',close+'<div class="kicker">Visitor controls</div><h1 id="heading">Make yourself at home</h1><div class="controlList">'+[
+ frame('helpView',close+'<div class="kicker">Visitor controls</div><h1 id="heading">Make yourself at home</h1>'+graphicsSettings()+'<div class="controlList">'+[
  ['Walk','Push the left stick forward to open the door and walk. Push gently for small steps. You can also tap the floor or use WASD or ZQSD.'],
  ['Look around','Use the right stick to turn. Tap its center to level the camera. You can also swipe, drag or use the arrow keys.'],
  ['Interact','Click or tap an object, or aim the center dot and press E. Use Explore for the full collection.'],
@@ -136,6 +142,8 @@ function controlsHelp(){
  ['Audio','Use the speaker or V for sound effects. Use the music notes or N to pause and resume the soundtrack.'],
  ['Shortcuts','M opens Explore. R returns to the entrance. Esc closes a panel or exits a vehicle.']
  ].map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('')+'</div><div class="helpActions"><button class="primary" data-do="close">Got it</button><button class="sub" data-do="install">Install app</button></div>')
+ const selector=$('qualityMode')
+ if(selector)selector.onchange=()=>api.changeQuality(selector.value)
 }
 export async function show(key,firstPhoto=''){
  api.fx(key==='tambour'?'snare':'page');id=key;slide=0
@@ -206,6 +214,7 @@ function respond(e){
 }
 function enlarge(){let box=zoom.querySelector('.pan');box.classList.toggle('scaled');box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;box.scrollTop=(box.scrollHeight-box.clientHeight)/2}
 export function modalKey(e){
+ if(e.target?.tagName==='SELECT'&&e.key!=='Tab'&&e.key!=='Escape')return
  if(inLetter()&&letterUI.key(e))return
  if(inAlbum()&&albumUI.key(e))return
  if(e.key==='Escape'){e.preventDefault();if(inCircuits()&&boards.back())return;hide()}
@@ -215,7 +224,7 @@ export function modalKey(e){
   e.preventDefault();eventsUI.dispatch(e.key==='ArrowDown'?'later':'earlier')
  }
  if(e.key==='Tab'){
- let buttons=Array.from((zoom.hidden?view:zoom).querySelectorAll('button:not(:disabled),a[href],[tabindex="0"]')).filter(b=>b.tabIndex>=0&&b.getClientRects().length);let i=buttons.indexOf(document.activeElement)
+ let buttons=Array.from((zoom.hidden?view:zoom).querySelectorAll('button:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]')).filter(b=>b.tabIndex>=0&&b.getClientRects().length);let i=buttons.indexOf(document.activeElement)
  e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus()
  }
 }

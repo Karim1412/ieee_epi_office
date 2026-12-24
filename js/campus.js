@@ -60,6 +60,7 @@ function parked(p,x,z,paint){
 }
 export function buildCampus(room,photo,palm){
  const yard=group(room,20.6,-3*floorHeight,campusView.z,-pi/2)
+ yard.userData.zone='campus'
  const daylight=basic('#fff',sky)
  // Divide the long surfaces so clipping the view at the left jamb leaves
  // stable, short triangles in the software renderer as well as on a GPU.

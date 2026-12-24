@@ -1,4 +1,5 @@
 // Kalb Badis. Dimensions in metres. The robot faces local +Z.
+import {handheld} from './landscape.js'
 import {T,pi,group,mesh,mat,basic,box,cyl,ball,plane,rod,cable,label,draw,batch,floorShadow,mats} from './studio.js'
 
 const upper=.19,lower=.205,height=.346,sole=.024
@@ -7,7 +8,7 @@ const clamp=(x,a,b)=>min(b,max(a,x))
 
 // Rounded, tapered housing built from a sequence of cross-sections.
 function shell(parent,rings,material,power=.68){
- const n=28,verts=[],uv=[],indices=[],squircle=x=>Math.sign(x)*abs(x)**power
+ const n=handheld?18:28,verts=[],uv=[],indices=[],squircle=x=>Math.sign(x)*abs(x)**power
  for(let j=0;j<rings.length;j++){
   const [z,rx,ry,y=0]=rings[j]
   for(let i=0;i<n;i++){

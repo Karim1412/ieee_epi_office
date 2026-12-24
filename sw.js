@@ -2,7 +2,7 @@
 // Stay inside this install's URL prefix, including when cleaning old caches.
 const scope=new URL(self.registration.scope)
 const prefix='ieee-epi-office:'+scope.pathname+':v'
-const version=prefix+'1'
+const version=prefix+'2'
 const asset=path=>new URL(path,scope).href
 const launch=asset('./')
 const offline=()=>new Response(`<!doctype html>
@@ -43,7 +43,7 @@ self.addEventListener('fetch',event=>{
   return
  }
  // The private host must always enforce the current visitor's access.
- if(scope.hostname.endsWith('.chatgpt.site')||scope.hostname==='127.0.0.1'||url.search||
+ if(scope.hostname.endsWith('.chatgpt.site')||scope.hostname==='127.0.0.1'||(url.search&&url.search!=='?v=2')||
    !/^(?:(?:art|photos|js)\/[\w./-]+\.(?:css|png|jpg|webp|svg|ttf|json|js|wasm)|[\w-]+\.css)$/.test(path))return
  const result=fetch(request)
  event.respondWith(result.catch(async error=>{

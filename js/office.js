@@ -1,4 +1,5 @@
-import {T,pi,V,random,tex,draw,mat,basic,place,group,mesh,box,cyl,rod,cable,ring,ball,plane,label,imagePlane,decal,mats as m,world,fixed as room,floorShadow,fade,batch,lightRig,invalidate} from './studio.js';
+import {T,pi,V,random,tex,draw,mat,basic,place,group,mesh,box,cyl,rod,cable,ring,ball,plane,label,imagePlane,decal,mats as m,world,fixed as room,floorShadow,fade,batch,lightRig,invalidate,phoneGPU} from './studio.js';
+import {handheld} from './landscape.js'
 import {tambour,carton} from './bench-props.js';
 import {buildCampus} from './campus.js';
 import {mountTableFlag} from './table-flag.js'
@@ -113,7 +114,7 @@ function palm(parent,x,z,h){
  cyl(q,.069,height,'#896849',0,-height/2,0,.102,10).castShadow=false
  for(let y=.04;y<height;y+=.09){
   const r=.075+.033*y/height
-  cyl(q,r,.046,'#70583b',0,-y,0,r-.007,10).castShadow=false
+  if(!handheld||Math.round((y-.04)/.09)%2===0)cyl(q,r,.046,'#70583b',0,-y,0,r-.007,10).castShadow=false
  }
  floorShadow(parent,x,z,1.08,.78,.48,.007)
  for(let j=0;j<14;j++){
@@ -125,6 +126,7 @@ function palm(parent,x,z,h){
    for(const s of [-1,1]){
     const w=(.19+.05*random())*Math.sin(pi*Math.sqrt(u)),i=vertices.length/3
     const droop=.051+.104*random(),l=length*u
+    if(handheld&&k%2)continue
     vertices.push(0,y,l, .011*s,y+bend,l+.05, s*w*.67,y+bend-.016,l+.107, s*w,y+bend-droop,l+.19)
     indices.push(i,i+1,i+2,i,i+2,i+3)
     for(const b of [.68,1.18,.96,.76]){
@@ -362,12 +364,12 @@ function chair(x,z,a,withHoodie=false){
  floorShadow(p,x*1.095,z,.117,.101,.62)
  }}
  floorShadow(p,0,-.219,.91,.95,.35)
- if(withHoodie){const hoodie=makeHoodie(T,tex('art/hoodie.webp'));p.add(hoodie);hit('hoodie',p,0,.642,-.031,.674,.807,.272);things.hoodie=hoodie}
+ if(withHoodie){const hoodie=makeHoodie(T,tex('art/hoodie.webp'),handheld);p.add(hoodie);hit('hoodie',p,0,.642,-.031,.674,.807,.272);things.hoodie=hoodie}
  else hit('seat',p,0,.77,0,.47,.55,.105)
  let c=p.localToWorld(V(0,0,-.18));obstacle(c.x,c.z,.49,.52,a)
 }
 function cloth(p,x,y,z,w,h,material,freq=5,depth=.025){
- let geo=new T.PlaneGeometry(w,h,72,28),pos=geo.attributes.position;for(let i=0;i<pos.count;i++){
+ let geo=new T.PlaneGeometry(w,h,handheld?(freq>4?40:18):72,handheld?12:28),pos=geo.attributes.position;for(let i=0;i<pos.count;i++){
  let u=.5+pos.getX(i)/w,v=.5-pos.getY(i)/h;
  let wave=Math.sin((u*freq+.12*v)*2*pi)*.56+Math.cos((u*freq*1.73-.18*v)*2*pi)*.36+Math.sin(u*3*pi-v)*.32
  pos.setZ(i,wave*depth*(.23+v*.77));pos.setY(i,pos.getY(i)+depth*.66*v*(Math.cos(2*pi*u)+.33*wave))
@@ -459,7 +461,8 @@ function laptop(p){
  let g=group(p,-.596,.819,.073,.24)
  box(g,.436,.015,.295,m.nickel,0,0,0,.007)
  box(g,.129,.002,.079,'#97999e',0,.009,.092,.003)
- for(let i=0;i<6;i++)for(let j=0;j<14;j++)box(g,.024,.005,.018,m.dark,(j-6.5)*.027,.011,i*.024-.114)
+ const keyboard=group(g);keyboard.userData.zone='keyboard'
+ for(let i=0;i<6;i++)for(let j=0;j<14;j++)box(keyboard,.024,.005,.018,m.dark,(j-6.5)*.027,.011,i*.024-.114)
  floorShadow(g,0,0,.724,.45,.76,-.014);let s=group(g,0,.01,-.149);s.rotation.x=-.19
  box(s,.436,.264,.014,m.black,0,.127,0,.007)
  laptopScreen(s)
@@ -564,15 +567,24 @@ function bench(){
  tambour(room,hit,obstacle)
  board()
 }
-export function assemble(){
- interior();gallery();cabinet();album();officeTable();bench();
+export function assemble(){for(const _ of assembly()){}}
+export function* assembly(){
+ let start=0
+ // Batches respect room boundaries, so the opposite wall can be culled.
+ function zone(name){
+  for(;start<room.children.length;start++)room.children[start].userData.zone??=name
+ }
+ interior();zone('architecture');yield
+ gallery();zone('gallery');cabinet();zone('cabinet');album();zone('album');yield
+ officeTable();zone('table');yield
+ bench();zone('workbench');yield
  mountLeadership(room,hit);obstacle(-3.232,1.89,.14,2.36)
- mountBlackboard(room,hit);obstacle(-2.354,3.155,1.77,.127)
- mountBanner(room,hit,obstacle)
+ zone('officers');mountBlackboard(room,hit);obstacle(-2.354,3.155,1.77,.127)
+ mountBanner(room,hit,obstacle);zone('rear');yield
  for(let i=0;i<2;i++){
  let g=group(world,i===0?.68:1.59,0,i===0?1.16:1.026,i===0?-.34:-.46)
  const id=i?'electronics':'rover', name=machines[id]
- let model=makeRover(T,!!i,name);g.add(model);model.name=name
+ let model=makeRover(T,!!i,name,handheld);g.add(model);model.name=name
  hit(id,g,0,.109,0,.49,.244,.602)
  const badge=label(name,{aspect:3.2,bg:i?'#0c4263':'#1c2229',font:'bold 92px Arial',pad:18})
  // Brace-mounted nameplates on the front bumper and the reverse side.
@@ -594,5 +606,5 @@ export function assemble(){
  hit('badis',g,0,.323,.018,.345,.219,.609)
  for(const f of [-1,1])hit('badis',g,0,.131,f*.173-.042,.349,.26,.235)
  cars.push({id:'badis',name:machines.badis,g,model,radius:.363,home:g.position.clone(),angle:g.rotation.y})
- batch(room);world.updateMatrixWorld(true);
+ if(!phoneGPU())batch(room);world.updateMatrixWorld(true);
 }

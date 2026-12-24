@@ -1,8 +1,10 @@
+import {handheld} from './landscape.js'
 import {T,pi,world,group,mesh,box,ball,cyl,ring,rod,cable,plane,mat,draw,mats as m,floorShadow,batch,invalidate} from './studio.js'
 import {parcelName} from './stories.js'
 
 // A short metal shell, red hoops, chrome claws and a tilting tripod basket.
 export function tambour(room,hit,obstacle){
+ const drumSides=handheld?36:72
  const x=2.667,z=1.106,r=.228
  const stand=group(room,x,0,z,-.93),chrome=mat('#e4e6e8',{metalness:.73,roughness:.24,envMapIntensity:1.55})
  obstacle(x,z,.49,.49)
@@ -31,9 +33,9 @@ export function tambour(room,hit,obstacle){
  for(const y of [-.056,-.041,0,.041,.056])cyl(g,r+.002,.004,chrome,0,y,0,r+.002,72)
  for(const s of [-1,1]){
   // A hollow hoop leaves the white membrane visible inside the rim.
-  mesh(g,new T.CylinderGeometry(r+.009,r+.009,.025,72,1,true),red,0,s*.081,0)
-  mesh(g,new T.CylinderGeometry(r-.006,r-.006,.025,72,1,true).scale(-1,1,1),red,0,s*.081,0)
-  const lip=mesh(g,new T.RingGeometry(r-.006,r+.009,72),red,0,s*.0935,0)
+  mesh(g,new T.CylinderGeometry(r+.009,r+.009,.025,drumSides,1,true),red,0,s*.081,0)
+  mesh(g,new T.CylinderGeometry(r-.006,r-.006,.025,drumSides,1,true).scale(-1,1,1),red,0,s*.081,0)
+  const lip=mesh(g,new T.RingGeometry(r-.006,r+.009,drumSides),red,0,s*.0935,0)
   lip.rotation.x=-s*pi/2
   for(const h of [.069,.093])ring(g,0,h*s,0,r+.005,.005,red).rotation.x=pi/2
   cyl(g,r-.006,.009,m.porcelain,0,s*.08,0,r-.006,72)
@@ -70,6 +72,7 @@ export function tambour(room,hit,obstacle){
 // A small articulated hand model sits just below the lip in a foam insert.
 function hand(p){
  const hand=group(p,.028,.243,-.016)
+ hand.userData.zone='hand'
  hand.rotation.y=-.055
  const white=mat('#f1ede1',{roughness:.41}),turquoise=mat('#10636c',{roughness:.43})
  box(hand,.116,.024,.118,m.dark,-.021,0,0,.012)
@@ -182,5 +185,5 @@ export function carton(parent,hit){
   lid.rotation.x=-value*value*(3-2*value)*1.88
   return true
  }
- return {get opened(){return opened},set(open){opened=open;invalidate()},animate}
+ return {get opened(){return opened},get revealed(){return opened||value>0},set(open){opened=open;invalidate()},animate}
 }

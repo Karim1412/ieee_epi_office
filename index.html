@@ -10,13 +10,36 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" sizes="180x180" href="./art/icons/office-180.png">
-<script type="module" src="./js/landscape.js"></script>
+<!-- Keep returning players on one release when the old room is still cached. -->
+<script type="importmap">
+{
+  "imports": {
+    "./js/album.js": "./js/album.js?v=2",
+    "./js/badis.js": "./js/badis.js?v=2",
+    "./js/banner.js": "./js/banner.js?v=2",
+    "./js/bench-props.js": "./js/bench-props.js?v=2",
+    "./js/campus.js": "./js/campus.js?v=2",
+    "./js/circuits.js": "./js/circuits.js?v=2",
+    "./js/hoodie.js": "./js/hoodie.js?v=2",
+    "./js/interface.js": "./js/interface.js?v=2",
+    "./js/landscape.js": "./js/landscape.js?v=2",
+    "./js/leadership-wall.js": "./js/leadership-wall.js?v=2",
+    "./js/office.js": "./js/office.js?v=2",
+    "./js/officer-viewer.js": "./js/officer-viewer.js?v=2",
+    "./js/rovers.js": "./js/rovers.js?v=2",
+    "./js/software.js": "./js/software.js?v=2",
+    "./js/studio.js": "./js/studio.js?v=2",
+    "./js/table-flag.js": "./js/table-flag.js?v=2"
+  }
+}
+</script>
+<script type="module">import './js/landscape.js'</script>
 <script type="module" src="./js/install.js"></script>
 <title>IEEE EPI · The Office</title>
 <meta name="description" content="Step into the IEEE EPI Student Branch office in Sousse. See the awards, browse the photo album, explore chapter events, walk Kalb Badis and drive Akfix or RS3.">
 <link rel="icon" type="image/svg+xml" href="./art/mark.svg">
 <link rel="preload" href="./art/fonts/NotoKufiArabic-Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="./office.css">
+<link rel="stylesheet" href="./office.css?v=2">
 <link rel="stylesheet" href="./circuits.css">
 <link rel="stylesheet" href="./officers.css">
 <link rel="stylesheet" href="./letter.css">
@@ -76,5 +99,5 @@
   </div>
  </div>
 </dialog>
-<script type="module" src="./js/game.js"></script>
+<script type="module" src="./js/game.js?v=2"></script>
 </body></html>

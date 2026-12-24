@@ -1,4 +1,4 @@
-import {gamePoint,gameBounds} from './landscape.js'
+import {gamePoint,gameBounds,handheld} from './landscape.js'
 import {src} from './stories.js'
 
 // The filmstrip and the full index use the same thumbnail elements. The viewer
@@ -26,6 +26,7 @@ export function albumViewer({view,frame,close,icon,alt,sound}){
   keys=items;grid=false;index=pos(initial)
   controller=new AbortController()
   const signal=controller.signal
+  const defer=handheld&&typeof IntersectionObserver!=='undefined'
   frame('albumView',close+
    '<div class="albumBar"><div class="albumName">'+icon('photos')+'<h1 id="heading">Photo album</h1></div>'+
    '<span class="albumCount" role="status" aria-atomic="true"></span>'+
@@ -34,8 +35,18 @@ export function albumViewer({view,frame,close,icon,alt,sound}){
    '<div class="albumScene"><div class="albumStage"><div class="ambient"></div><img class="albumMain" alt="" draggable="false" fetchpriority="high"></div></div>'+
    control('previous','Previous photo','left')+control('next','Next photo','right')+
    '<div class="film" role="group" aria-label="Album photos">'+keys.map((k,i)=>
-    '<button class="shot" data-album="select" data-index="'+i+'" aria-label="Photo '+(i+1)+' of '+keys.length+'" tabindex="-1"><img alt="" decoding="async" draggable="false" src="'+src(k,true)+'"></button>').join('')+'</div>')
+    '<button class="shot" data-album="select" data-index="'+i+'" aria-label="Photo '+(i+1)+' of '+keys.length+'" tabindex="-1"><img alt="" decoding="async" draggable="false" '+(handheld?'loading="lazy" fetchpriority="low" ':'')+(defer?'data-src':'src')+'="'+src(k,true)+'"></button>').join('')+'</div>')
   stage=find('.albumStage');strip=find('.film');image=find('.albumMain');buttons=[...strip.children]
+  if(defer){
+   // Only decode thumbnails close to the filmstrip or the visible grid.
+   const watcher=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries)if(isIntersecting){
+     target.src=target.dataset.src;watcher.unobserve(target)
+    }
+   },{root:strip,rootMargin:'245px'})
+   signal.addEventListener('abort',()=>watcher.disconnect(),{once:true})
+   for(const b of buttons)watcher.observe(b.firstElementChild)
+  }
   view.addEventListener('click',e=>{
    const button=e.target.closest('[data-album]')
    if(!button)return
@@ -85,6 +96,8 @@ export function albumViewer({view,frame,close,icon,alt,sound}){
   index=pos(num)
   const b=buttons[index]
   b.setAttribute('aria-current','true');b.tabIndex=0
+  const thumb=b.firstElementChild
+  if(thumb.dataset.src&&!thumb.hasAttribute('src'))thumb.src=thumb.dataset.src
   if(focus)b.focus({preventScroll:true})
   const count=find('.albumCount')
   count.innerHTML='<strong>'+fmt(index+1)+'</strong><i>/</i>'+fmt(keys.length)
@@ -98,7 +111,7 @@ export function albumViewer({view,frame,close,icon,alt,sound}){
   if(!first&&!grid&&!reduced.matches)image.animate([{opacity:.48},{opacity:1}],{duration:215,easing:'ease-out'})
   centre(!first)
   preloads=navigator.connection?.saveData?[]:[1,-1].map(d=>{
-   const im=new Image();im.fetchPriority='low';im.src=src(keys[pos(index+d)]);return im
+   const im=new Image();im.decoding='async';im.fetchPriority='low';im.src=src(keys[pos(index+d)]);return im
   })
  }
  function move(d){show(index+d)}

@@ -1,4 +1,4 @@
-import {T,group,box,plane,cyl,ball,draw,mat,mats as m,invalidate,batch} from './studio.js'
+import {T,group,box,plane,cyl,ball,draw,mat,mats as m,invalidate,batch,phoneGPU} from './studio.js'
 import {heading,units,W,H,boardArt,paper} from './circuit-art.js'
 
 const layers=[]
@@ -15,17 +15,18 @@ function mountPCB(parent,u,width,height){
  const enamel=mat('#ffffff',{map:tex,roughness:.5})
  box(p,w,h,.006,u.color,0,0,0,.002)
  plane(p,w,h,enamel,0,0,.0032)
+ const partsRoot=group(p);partsRoot.userData.zone='components'
  for(const piece of parts){
   const {x,y,w:ww,h:hh,d,col,r}=piece
   const x0=(x/400-.5)*w,y0=(.5-y/224)*h,depth=d*.001
   if(r){
-   cyl(p,r*w/400,depth,m.dark,x0,y0,.003+depth/2,r*w/400,12).rotation.x=Math.PI/2
-   cyl(p,(r-2)*w/400,.0013,m.nickel,x0,y0,.003+depth,(r-2)*w/400,12).rotation.x=Math.PI/2
-   box(p,r*w/315,.001,.0006,m.black,x0,y0,.004+depth).rotation.z=.58
+   cyl(partsRoot,r*w/400,depth,m.dark,x0,y0,.003+depth/2,r*w/400,12).rotation.x=Math.PI/2
+   cyl(partsRoot,(r-2)*w/400,.0013,m.nickel,x0,y0,.003+depth,(r-2)*w/400,12).rotation.x=Math.PI/2
+   box(partsRoot,r*w/315,.001,.0006,m.black,x0,y0,.004+depth).rotation.z=.58
   }else{
    const a=ww/400*w,b=hh/224*h,X=x0+a/2,Y=y0-b/2
-   box(p,a,b,depth,col,X,Y,.003+depth/2)
-   const uv=plane(p,a,b,enamel,X,Y,.00335+depth).geometry.attributes.uv
+   box(partsRoot,a,b,depth,col,X,Y,.003+depth/2)
+   const uv=plane(partsRoot,a,b,enamel,X,Y,.00335+depth).geometry.attributes.uv
    for(let j=0;j<uv.count;j++)uv.setXY(j,(x+uv.getX(j)*ww)/400,1-(y+(1-uv.getY(j))*hh)/224)
   }
  }
@@ -34,7 +35,7 @@ function mountPCB(parent,u,width,height){
   cyl(p,.005,.009,m.steel,X,Y,.003,.005,10).rotation.x=Math.PI/2
   box(p,.0065,.001,.001,m.black,X,Y,.0076).rotation.z=s*.62
  }
- batch(p)
+ if(!phoneGPU())batch(p)
 }
 export function mountCircuits(g,w,h){
  background=draw(W,H,paper)
