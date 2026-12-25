@@ -113,102 +113,109 @@ export const prints={
   0.08770806658130602
  ],
  "photos/ambassador.jpg": [
-  "awards",
+  "awards-v2",
   0.00390625,
-  0.447310243183493,
+  0.45809248554913296,
   0.27197265625,
-  0.5467943994104643
+  0.5361271676300579
  ],
  "photos/nexus.webp": [
-  "awards",
+  "awards-v2",
   0.28369140625,
-  0.498894620486367,
+  0.5086705202312138,
   0.24609375,
-  0.4952100221075903
+  0.48554913294797686
  ],
  "photos/cis.webp": [
-  "awards",
+  "awards-v2",
   0.53759765625,
-  0.6492262343404569,
+  0.6560693641618497,
   0.40625,
-  0.34487840825350036
+  0.33815028901734107
  ],
  "photos/outstanding.webp": [
-  "awards",
+  "awards-v2",
   0.00390625,
-  0.13264554163596165,
+  0.14956647398843925,
   0.322265625,
-  0.30287398673544585
+  0.29696531791907516
+ ],
+ "photos/best-technical-event.webp": [
+  "awards-v2",
+  0.333984375,
+  0.21748554913294793,
+  0.205078125,
+  0.22904624277456648
  ],
  "art/sumo.webp": [
-  "awards",
-  0.333984375,
-  0.21002210759027262,
+  "awards-v2",
+  0.546875,
+  0.22543352601156075,
   0.1904296875,
-  0.22549742078113486
+  0.22109826589595374
  ],
  "photos/thumb/56.webp": [
-  "awards",
-  0.5322265625,
-  0.30066322770817977,
+  "awards-v2",
+  0.7451171875,
+  0.3143063583815029,
   0.119140625,
-  0.1348563006632277
+  0.13222543352601157
  ],
  "photos/thumb/57.webp": [
-  "awards",
-  0.6591796875,
-  0.30066322770817977,
+  "awards-v2",
+  0.8720703125,
+  0.3143063583815029,
   0.119140625,
-  0.1348563006632277
+  0.13222543352601157
  ],
  "photos/thumb/69.webp": [
-  "awards",
-  0.7861328125,
-  0.30066322770817977,
+  "awards-v2",
+  0.00390625,
+  0.005780346820809301,
   0.119140625,
-  0.1348563006632277
+  0.13222543352601157
  ],
  "art/chapters/wie.webp": [
-  "awards",
-  0.00390625,
-  0.005895357406042745,
+  "awards-v2",
+  0.130859375,
+  0.0252890173410405,
   0.099609375,
-  0.11495946941783346
+  0.11271676300578035
  ],
  "photos/thumb/70.webp": [
-  "awards",
-  0.111328125,
-  0.01989683124539421,
+  "awards-v2",
+  0.23828125,
+  0.039017341040462394,
   0.119140625,
-  0.10095799557848195
+  0.09898843930635838
  ],
  "art/chapters/ias.webp": [
-  "awards",
-  0.23828125,
-  0.0316875460574797,
+  "awards-v2",
+  0.365234375,
+  0.050578034682080886,
   0.099609375,
-  0.08916728076639646
+  0.08742774566473989
  ],
  "art/chapters/cis.webp": [
-  "awards",
-  0.345703125,
-  0.0648489314664702,
+  "awards-v2",
+  0.47265625,
+  0.08309248554913296,
   0.099609375,
-  0.05600589535740604
+  0.05491329479768786
  ],
  "art/chapters/ras.webp": [
-  "awards",
-  0.453125,
-  0.06558585114222548,
+  "awards-v2",
+  0.580078125,
+  0.08381502890173409,
   0.099609375,
-  0.0552689756816507
+  0.054190751445086706
  ],
  "art/chapters/cs.webp": [
-  "awards",
-  0.560546875,
-  0.07148120854826823,
+  "awards-v2",
+  0.6875,
+  0.08959537572254339,
   0.099609375,
-  0.04937361827560796
+  0.04841040462427745
  ]
 }
 export const portraits={"officer:sb-chair":[0,0],"officer:sb-vice-chair":[198,0],"officer:sb-secretary":[396,0],"officer:sb-treasurer":[594,0],"officer:sb-webmaster":[792,0],"officer:sb-media-manager":[990,0],"officer:sb-social-media-manager":[0,248],"officer:ras-chair":[198,248],"officer:ras-vice-chair":[396,248],"officer:ras-secretary":[594,248],"officer:ras-treasurer":[792,248],"officer:ras-webmaster":[990,248],"officer:cs-chair":[0,496],"officer:cs-vice-chair":[198,496],"officer:cs-secretary":[396,496],"officer:cs-treasurer":[594,496],"officer:cs-webmaster":[792,496],"officer:cis-chair":[990,496],"officer:cis-vice-chair":[0,744],"officer:cis-secretary":[198,744],"officer:cis-treasurer":[396,744],"officer:cis-webmaster":[594,744],"officer:ias-chair":[792,744],"officer:ias-vice-chair":[990,744],"officer:ias-secretary":[0,992],"officer:ias-treasurer":[198,992],"officer:ias-webmaster":[396,992],"officer:wie-chair":[594,992],"officer:wie-vice-chair":[792,992],"officer:wie-secretary":[990,992],"officer:wie-treasurer":[0,1240],"officer:wie-webmaster":[198,1240],"officer:counselor":[396,1240]}

@@ -42,6 +42,7 @@ export const icon=id=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="non
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i))
 const view=$('dialog'),overlay=$('overlay'),zoom=$('zoom')
 const captions={'aotn-aquarium':'The AOTN glass aquarium with wired sensors and control boards on a red table','ias-prototype':'The team testing the wired IAS prototype on its white base','table-flag':'White IEEE EPI Student Branch flag with a gold stand and ivory fringe','branch-banner':'A handwritten sign with red Arabic letters, a horned smile and #IEEE','cistac-prizes':'Six team members holding their CISTAC prizes at EPI',ambassador:'CISTAC 1.0 Second Best Ambassador certificate',tambour:'Snare drum with a white head, burgundy hoops and chrome fittings','epi-stadium':'EPI Stadium, its football pitch, curved stands and the neighboring EPI building','epi-school':'EPI School with its red window surrounds, multicoloured panels and courtyard','epi-campus':'EPI Digital School in Sousse, with a red façade, glass windows and the main entrance','kalb-badis':'Kalb Badis, a white robot dog with teal markings and a dark visor','ieee-day':'IEEE Day 2026 group photograph','prize':'First place in Sumo','hoodie':'IEEE EPI hoodie design'},albumKeys=[]
+captions['best-technical-event']='IEEE EPI SB’s second-place certificate for Best Technical Event at TSYP'
 const photosReady=fetch('./photos/manifest.json?v=4').then(r=>r.json()).then(items=>{
  for(const item of items){
   captions[item.key]=item.alt

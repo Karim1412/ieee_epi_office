@@ -277,7 +277,7 @@ function panda(p,x,y,z){
 function cabinet(){
  let p=group(room,-2.687,0,-.45,1.114),W=2.24
  obstacle(-2.687,-.45,W,.5,1.114);
- // Two illuminated award compartments and a bookcase below.
+ // Three illuminated shelves of awards.
  box(p,W,2.231,.055,m.darkOak,0,1.116,-.21)
  for(let side of [-1,1])box(p,.058,2.242,.455,m.oak,side*1.1,1.121,.002,.006)
  for(let y of [.124,.688,1.388,2.205]){
@@ -290,8 +290,11 @@ function cabinet(){
  }
  floorShadow(p,0,.14,3.7,1.1,.745)
  framed(p,'outstanding',img('outstanding'),-.522,1.778,.084,.955,.655,m.gold,.025,[.09,.08,.677,.101,.612,.77,.081,.742],true)
- const sumo=framed(p,'sumo-prize','art/sumo.webp',.508,1.776,.097,.882,.648,m.brass,.026,[.05,.056,.95,.156,.974,.956,.102,.975],true)
- box(sumo,.952,.02,.145,m.blackwood,0,-.349,-.025,.006)
+ // Use the inside corners of the photographed certificate on the 3D print.
+ // The viewer keeps the original, including its frame.
+ const eventAward=framed(p,'best-technical-event','photos/best-technical-event.webp',.508,1.776,.097,.922,.648,m.brass,.026,
+   [.026,.102,.898,.071,.964,.859,.07,.957],true)
+ box(eventAward,.992,.02,.145,m.blackwood,0,-.349,-.025,.006)
  for(let x of [-.522,.508])floorShadow(p,x,.08,1.12,.35,.74,1.422)
  const crystal=group(p,.735,.719,.078,-.02)
  crystal.scale.setScalar(1.086)
@@ -305,6 +308,16 @@ function cabinet(){
  hit('outstanding',crystal,0,.274,0,.58,.55,.2)
  framed(p,'nexus',img('nexus'),-.713,.997,.083,.665,.504,m.blackwood,.016,[.107,.286,.875,.38,.786,.774,.036,.666],true);
  framed(p,'cis',img('cis'),.035,.997,.075,.664,.504,m.blackwood,.015,[.145,.052,.778,.035,.827,.838,.143,.87],true)
+ // The Sumo plaque stands in the former book space, left of the ambassador award.
+ const sumo=framed(p,'sumo-prize','art/sumo.webp',-.655,.407,.115,.59,.433,m.blackwood,.016,
+   [.05,.056,.95,.156,.974,.956,.102,.975],true)
+ box(p,.682,.019,.16,m.blackwood,-.655,.17,.112,.004)
+ for(const side of [-1,1]){
+  box(p,.068,.008,.134,m.darkOak,-.655+side*.266,.157,.112,.002)
+  box(sumo,.606,.004,.005,m.brass,0,side*.221,.027)
+  box(sumo,.004,.443,.005,m.brass,side*.300,0,.027)
+ }
+ floorShadow(p,-.655,.093,.9,.325,.7,.158)
  // The original is a sideways portrait JPEG. Map the four paper corners
  // in reading order, leaving the source file and the handwriting intact.
  const certificate=framed(p,'ambassador','photos/ambassador.jpg',.098,.407,.115,.622,.433,m.navy,.016,
@@ -317,10 +330,6 @@ function cabinet(){
  floorShadow(p,.098,.093,.942,.325,.7,.158)
  box(p,1.98,.009,.015,m.warm,0,.65,.13)
  panda(p,.716,.156,.056)
- let palette=['#d5a96d','#44546b','#813331','#ded7bb','#263650','#7e604c','#494136']
- for(let i=0;i<7;i++){let x=-1+i*.109,h=.271+.18*random(),t=palette[i%7];box(p,.105,h,.29,t,x,.156+h*.5,.031,.004)
- for(let k of [.25,.27,.72])box(p,.096,.005,.007,m.brass,x,.156+k*h,.18)
- }
  vine(p,-1.067,2.244,.28,1.51);vine(p,.935,2.244,.283,1.34);vine(p,.85,2.246,.269,.4)
  for(let x of [-.79,.65])potted(p,x,2.235,0,.414)
 }
