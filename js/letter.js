@@ -1,3 +1,4 @@
+import {field} from './landscape.js'
 import {letterTitle,paragraphs} from './letter-text.js'
 
 // The copy stays in the document as selectable text, including its bold lines.
@@ -20,6 +21,7 @@ function content(){
  return `<div class="stationery">
   ${letterhead}
   <h1 id="heading">${print(letterTitle)}</h1>
+  <div class="letterNote">not an ai text</div>
   <div class="letterBody">${body}</div>
   <div class="signed"><div>${signature}</div>
    <img width="400" height="300" src="photos/thumb/wall.webp" alt="IEEE EPI Student Branch members at their reunion">
@@ -28,7 +30,7 @@ function content(){
 }
 
 export function letterReader({view,frame,close,hide}){
- let size=0,bookmark=null,observer,scroll,more,progress
+ let size=0,bookmark=null,observer,scroll,more,progress,events,coast=0
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const bottom=()=>scroll.scrollHeight-scroll.clientHeight
  const finished=()=>bottom()-scroll.scrollTop<3
@@ -54,7 +56,62 @@ export function letterReader({view,frame,close,hide}){
   const block=scroll.querySelectorAll('.letterBody p,.signed')[mark.index]
   scroll.scrollTop=block.offsetTop+block.offsetHeight*mark.fraction
  }
+ // Wheel input also works over the fixed letterhead and progress bar.
+ // In the rotated layout a vertical swipe on the paper travels along screen X.
+ function stop(){cancelAnimationFrame(coast);coast=0}
+ function bindScrolling(){
+  events=new AbortController()
+  const signal=events.signal
+  let drag=null
+  const move=distance=>{
+   const was=scroll.scrollTop
+   scroll.scrollTop=Math.max(0,Math.min(bottom(),was+distance))
+   return scroll.scrollTop!==was
+  }
+  view.addEventListener('wheel',e=>{
+   if(e.ctrlKey)return
+   const amount=field.turned&&Math.abs(e.deltaX)>Math.abs(e.deltaY)?-e.deltaX:e.deltaY
+   if(!amount)return
+   e.preventDefault();stop()
+   move(amount*(e.deltaMode===1?24:e.deltaMode===2?scroll.clientHeight:1))
+  },{signal,passive:false})
+  view.addEventListener('pointerdown',e=>{
+   stop()
+   if(e.pointerType==='mouse'||!e.isPrimary||e.target.closest('button'))return
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,speed:0,axis:null}
+  },{signal})
+  view.addEventListener('pointermove',e=>{
+   if(!drag||e.pointerId!==drag.id)return
+   const dx=e.clientX-drag.x,dy=drag.y-e.clientY
+   if(!drag.axis){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<3)return
+    drag.axis=field.turned&&Math.abs(dx)>Math.abs(dy)?'x':'y'
+    view.setPointerCapture(e.pointerId)
+   }
+   const delta=drag.axis==='x'?dx:dy
+   const dt=Math.max(5,e.timeStamp-drag.time)
+   drag.speed=.48*drag.speed+.52*Math.min(2.35,Math.max(-2.35,delta/dt))
+   drag.x=e.clientX;drag.y=e.clientY;drag.time=e.timeStamp
+   move(delta)
+  },{signal})
+  view.addEventListener('pointerup',e=>{
+   if(e.pointerId!==drag?.id)return
+   const last=drag
+   drag=null
+   if(motion.matches||!last.axis||e.timeStamp-last.time>85)return
+   let t=performance.now(),v=last.speed
+   const glide=now=>{
+    const dt=Math.max(1,Math.min(34,now-t));t=now
+    v*=Math.exp(-dt/175)
+    if(Math.abs(v)>.048&&move(v*dt))coast=requestAnimationFrame(glide)
+    else coast=0
+   }
+   coast=requestAnimationFrame(glide)
+  },{signal})
+  view.addEventListener('pointercancel',()=>{drag=null;stop()},{signal})
+ }
  function typeSize(step){
+  stop()
   const pos=step?mark():bookmark,atEnd=step&&finished()
   size=Math.max(-1,Math.min(4,size+step))
   scroll.style.setProperty('--extra',size*2+'px')
@@ -65,6 +122,7 @@ export function letterReader({view,frame,close,hide}){
   update()
  }
  function next(){
+  stop()
   if(finished())return hide()
   scroll.focus({preventScroll:true})
   scroll.scrollBy({top:Math.floor(scroll.clientHeight*.84),behavior:motion.matches?'instant':'smooth'})
@@ -88,6 +146,7 @@ export function letterReader({view,frame,close,hide}){
    more.onclick=next
    view.querySelector('.smaller').onclick=()=>typeSize(-1)
    view.querySelector('.larger').onclick=()=>typeSize(1)
+   bindScrolling()
    scroll.onscroll=update
    typeSize(0)
    scroll.focus({preventScroll:true})
@@ -97,13 +156,14 @@ export function letterReader({view,frame,close,hide}){
   },
   key(e){
    if(!['Home','End','ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key))return false
-   e.preventDefault()
+   e.preventDefault();stop()
    const page=scroll.clientHeight*.84
    const to={Home:0,End:bottom(),ArrowDown:scroll.scrollTop+54,ArrowUp:scroll.scrollTop-54,PageDown:scroll.scrollTop+page,PageUp:scroll.scrollTop-page}
    scroll.scrollTop=to[e.key]
    return true
   },
   dispose(){
+   stop();events.abort()
    bookmark=finished()?null:mark()
    observer.disconnect()
    scroll.onscroll=null

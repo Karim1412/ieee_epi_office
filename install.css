@@ -64,3 +64,73 @@
  transform:translate(-50%,-50%) rotate(90deg);
  animation:fadein .2s ease-out;
 }
+
+/* Opening guide. Its zero-offset wrapper always has the button's width,
+   including in the rotated phone frame and in compact compass-only mode. */
+#hud #guide[aria-describedby="exploreMessage"]{
+ background:#102c46;border-color:#ffe0a0;color:white;
+ box-shadow:0 0 0 3px #ffcf783b,0 4px 18px #07172755;
+}
+#exploreTip{
+ --arc:54px;position:absolute;left:0;top:100%;width:100%;z-index:1;
+ padding-top:var(--arc);color:#ffe09d;pointer-events:none;
+ animation:fadein .36s .16s both
+}
+#exploreTip .tipArrow{
+ position:absolute;left:calc(50% - 11px);top:2px;width:auto;height:calc(var(--arc) - 3px);
+ overflow:visible;filter:drop-shadow(0 1px 1.4px #071727b0);
+ animation:tipNudge .72s ease-in-out .55s 2
+}
+.tipArrow .leftArc{display:none}
+@keyframes tipNudge{50%{transform:translateY(-3px)}}
+@keyframes tipLeftNudge{50%{transform:translateX(-4px)}}
+.tipCard{
+ position:relative;pointer-events:auto;
+ width:min(292px,100cqw - var(--safeL) - var(--safeR));
+ padding:18px 20px 19px;border-radius:18px;
+ background:linear-gradient(118deg,#143552fa,#0a1c31fa);
+ border:1px solid #ffdf9c85;box-shadow:0 8px 30px #030e203d,0 2px 6px #050e1d24;
+ color:#fff;
+}
+.tipCard h2{margin:0 25px 0 0;font-size:1.2rem;line-height:1.25;letter-spacing:-.025em;font-weight:670;text-wrap:balance}
+.tipCard strong{font-weight:750;white-space:nowrap;color:#ffdc96}
+.tipCard p{margin:9px 0 0;font-size:1rem;line-height:1.38;color:#e4edf6;text-wrap:balance}
+.tipCard b{white-space:nowrap;font-weight:670;color:white}
+.tipCard b svg{display:inline-block;width:1em;height:.95em;margin-left:.36em;color:#ff8080;vertical-align:-.1em}
+#dismissTip{
+ position:absolute;right:3px;top:3px;width:44px;padding:0;
+ background:radial-gradient(circle,#fff1 0 44%,transparent 47%);color:#e7eff9;
+}
+#dismissTip:hover,#dismissTip:focus-visible{background:radial-gradient(circle,#fff3 0 44%,transparent 47%);color:white}
+#dismissTip svg{width:18px;height:18px}
+@container (max-height:540px) or (max-width:680px){
+ #exploreTip{--arc:38px}
+ .tipCard{width:min(268px,100cqw - var(--safeL) - var(--safeR));padding:12px 15px 14px;border-radius:15px}
+ .tipCard h2{font-size:1.0625rem;line-height:1.2}
+ .tipCard p{margin-top:6px;line-height:1.25}
+ #dismissTip{top:0;right:0}
+}
+@container (max-height:370px) and (orientation:landscape){
+ #exploreTip{--arc:26px}
+ .tipCard{padding-block:9px}
+ .tipCard h2{font-size:1rem}
+ .tipCard p{margin-top:4px;line-height:1.18}
+}
+/* Use the space beside Explore on short screens, clear of the left stick. */
+@container (max-height:540px) and (min-width:440px){
+ #exploreTip{--arc:20px}
+ #exploreTip .tipArrow{top:-30px;left:calc(100% + 5px);height:calc(28px + var(--arc));animation-name:tipLeftNudge}
+ .tipArrow .upArc{display:none}
+ .tipArrow .leftArc{display:block}
+ #hud .top.left #guide[aria-describedby="exploreMessage"]{width:auto;padding-inline:13px}
+ #hud .top.left #guide[aria-describedby="exploreMessage"] span{display:inline}
+}
+@container (max-height:350px) and (min-width:440px){
+ #exploreTip{--arc:11px}
+ .tipCard{padding-block:8px}
+}
+@container (max-height:315px) and (orientation:landscape){
+ #exploreTip{--arc:12px}
+ .tipCard{margin-left:calc(var(--stick) + 10px);width:min(304px,100cqw - var(--safeL) - var(--safeR) - var(--stick) - 16px);
+  max-height:calc(100cqh - var(--safeT) - var(--safeB) - 120px);overflow:auto}
+}

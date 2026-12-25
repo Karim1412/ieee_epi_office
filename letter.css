@@ -22,7 +22,7 @@
 .letterPage{
  --extra:0px;
  position:relative;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;
- touch-action:pan-y pinch-zoom;outline:none;-webkit-user-select:text;user-select:text;
+ overflow-y:scroll;overflow-x:hidden;touch-action:pinch-zoom;outline:none;-webkit-user-select:text;user-select:text;
  scrollbar-color:#c4a779 transparent;scrollbar-width:thin;
  background:linear-gradient(90deg,#b8996011,transparent 9%,transparent 91%,#b8996011),
   radial-gradient(ellipse at 49% 0%,#fffffb66,transparent 66%),var(--paper);
@@ -41,6 +41,12 @@
  text-align:center;margin:0 0 .46em;font-size:clamp(34px,5.3cqw,47px);line-height:1.1;letter-spacing:-.04em;
  font-weight:700;color:#0c2c49;text-wrap:balance
 }
+.letterNote{
+ display:flex;justify-content:center;align-items:center;gap:12px;
+ font:italic 1em/1.25 Georgia,serif;color:#765327;margin:0 0 1em;text-align:center;
+}
+.letterNote::before,.letterNote::after{content:"";width:38px;height:1px;background:#c5a76d}
+#dialog.letterView{touch-action:pinch-zoom}
 .redHeart{font-size:.74em;white-space:nowrap;color:#bc2334;vertical-align:.06em;letter-spacing:0}
 .stationery p{color:#242b34;line-height:1.61;text-wrap:pretty}
 .letterBody p+p{margin-top:1.06em}

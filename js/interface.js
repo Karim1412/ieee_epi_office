@@ -1,4 +1,5 @@
 import {gamePoint} from './landscape.js'
+import {celebrate} from './celebration.js'
 import {collection,stories,title,src,chapters,machines} from './stories.js'
 import {letterReader} from './letter.js'
 import {officerViewer} from './officer-viewer.js'
@@ -40,8 +41,8 @@ const paths={
 export const icon=id=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[id]+'</svg>'
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i))
 const view=$('dialog'),overlay=$('overlay'),zoom=$('zoom')
-const captions={'table-flag':'White IEEE EPI Student Branch flag with a gold stand and ivory fringe','branch-banner':'A handwritten sign with red Arabic letters, a horned smile and #IEEE','cistac-prizes':'Six team members holding their CISTAC prizes at EPI',ambassador:'CISTAC 1.0 Second Best Ambassador certificate',tambour:'Snare drum with a white head, burgundy hoops and chrome fittings','epi-stadium':'EPI Stadium, its football pitch, curved stands and the neighboring EPI building','epi-school':'EPI School with its red window surrounds, multicoloured panels and courtyard','epi-campus':'EPI Digital School in Sousse, with a red façade, glass windows and the main entrance','kalb-badis':'Kalb Badis, a white robot dog with teal markings and a dark visor','ieee-day':'IEEE Day 2026 group photograph','prize':'First place in Sumo','hoodie':'IEEE EPI hoodie design'},albumKeys=[]
-const photosReady=fetch('./photos/manifest.json').then(r=>r.json()).then(items=>{
+const captions={'aotn-aquarium':'The AOTN glass aquarium with wired sensors and control boards on a red table','ias-prototype':'The team testing the wired IAS prototype on its white base','table-flag':'White IEEE EPI Student Branch flag with a gold stand and ivory fringe','branch-banner':'A handwritten sign with red Arabic letters, a horned smile and #IEEE','cistac-prizes':'Six team members holding their CISTAC prizes at EPI',ambassador:'CISTAC 1.0 Second Best Ambassador certificate',tambour:'Snare drum with a white head, burgundy hoops and chrome fittings','epi-stadium':'EPI Stadium, its football pitch, curved stands and the neighboring EPI building','epi-school':'EPI School with its red window surrounds, multicoloured panels and courtyard','epi-campus':'EPI Digital School in Sousse, with a red façade, glass windows and the main entrance','kalb-badis':'Kalb Badis, a white robot dog with teal markings and a dark visor','ieee-day':'IEEE Day 2026 group photograph','prize':'First place in Sumo','hoodie':'IEEE EPI hoodie design'},albumKeys=[]
+const photosReady=fetch('./photos/manifest.json?v=4').then(r=>r.json()).then(items=>{
  for(const item of items){
   captions[item.key]=item.alt
   if(item.file.startsWith('album/'))albumKeys.push(item.key)
@@ -49,7 +50,21 @@ const photosReady=fetch('./photos/manifest.json').then(r=>r.json()).then(items=>
 }).catch(()=>{})
 const allIDs=collection.flatMap(g=>g[1]),seen=new Set()
 let id='',slide=0,page=0,list=[],origin=null,fromGuide=false,lastTarget=null,toastTimer,api;
-export const showing=()=>!overlay.hidden||!zoom.hidden
+let celebration=null
+export const showing=()=>!!celebration||!overlay.hidden||!zoom.hidden
+function discover(key){
+ if(seen.has(key)||!allIDs.includes(key))return
+ seen.add(key)
+ // Let the last item open first, whether it is a story, an album or a 3D view.
+ if(seen.size===allIDs.length)queueMicrotask(()=>{
+  const inRoom=overlay.hidden
+  if(inRoom)api.pause()
+  celebration=celebrate($('stage'),seen.size,()=>{
+   celebration=null
+   if(inRoom)api.unpause()
+  })
+ })
+}
 export function notify(text,stay=3000){$('toast').textContent=text;$('toast').classList.add('active');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('active'),stay)}
 function button(action,index,label,name=action){return '<button class="round" aria-label="'+label+'" data-do="'+action+'"'+(index!==null?' data-id="'+index+'"':'')+' title="'+label+'">'+icon(name)+'</button>'}
 const close=button('close',null,'Close')
@@ -104,6 +119,14 @@ function renderStory(){
  if(item.action==='gallery'){
   frame('galleryView',close+'<h1 class="sr-only" id="heading">'+item.title+'</h1>'+media);return
  }
+ if(item.action==='prototype'){
+  const [copy,credit]=item.desc.split('\n\n')
+  const info='<div class="kicker">'+item.category+'</div><h1 id="heading">'+item.title+'</h1><p>'+copy+'</p>'+
+   (credit?'<em class="prototypeCredit">'+credit+'</em>':'')
+  const inspect='<button class="primary" data-do="inspectPrototype" data-id="'+id+'">'+icon('gaze')+' View in 3D</button>'
+  frame('storyView',close+'<div class="media" data-prototype="'+id+'">'+media+'</div><article>'+info+inspect+'</article>')
+  return
+ }
  const act=item.action==='drum'?'<button class="primary" data-do="strike">'+icon('tap')+' Strike drum</button>':
  item.action==='walkDog'?'<div class="dogActions"><button class="primary" data-do="drive">'+icon('paw')+' Walk Kalb Badis</button><button class="sub" data-do="hello">Say hello</button></div>':
  item.action==='drive'?'<button class="primary" data-do="drive">'+icon('rover')+' Drive '+(machines[id]||machines.rover)+'</button>':
@@ -116,8 +139,12 @@ function showGuide(){
  id='guide';fromGuide=true
  frame('guideView',close+'<div class="kicker">IEEE EPI  /  Sousse</div><h1 id="heading">Explore the office</h1><div class="counter">'+
  '<div class="progress"><i style="width:'+100*seen.size/allIDs.length+'%"></i></div><span>'+seen.size+' of '+allIDs.length+' discovered</span></div>'+
- '<div class="index">'+collection.map(([name,keys])=>'<section><h2>'+name+'</h2>'+keys.map(k=>
- '<button data-do="visit" data-id="'+k+'">'+(k==='letter'?icon('letter'):chapters[k]?'<i style="background:'+chapters[k].color+'"></i>':'')+title(k)+(seen.has(k)?icon('tick'):icon('right'))+'</button>').join('')+'</section>').join('')+'</div>'+
+ '<div class="index" role="region" tabindex="0" aria-label="Discovery checklist">'+collection.map(([name,keys])=>'<section><h2>'+name+'</h2><ul>'+keys.map(k=>{
+  const mark=k==='letter'?icon('letter'):chapters[k]?'<i style="background:'+chapters[k].color+'"></i>':''
+  const found=seen.has(k)
+  return '<li>'+mark+title(k)+'<span class="checkMark'+(found?' found':'')+'">'+(found?icon('tick'):'')+
+   '<span class="sr-only">'+(found?'Discovered':'Still to find')+'</span></span></li>'
+ }).join('')+'</ul></section>').join('')+'</div>'+
  '<footer><button data-do="reset" class="sub">'+icon('reset')+' Return to entrance</button><button data-do="close" class="primary">Back to room</button></footer>')
 }
 function graphicsSettings(){
@@ -131,7 +158,7 @@ function controlsHelp(){
  frame('helpView',close+'<div class="kicker">Visitor controls</div><h1 id="heading">Make yourself at home</h1>'+graphicsSettings()+'<div class="controlList">'+[
  ['Walk','Push the left stick forward to open the door and walk. Push gently for small steps. You can also tap the floor or use WASD or ZQSD.'],
  ['Look around','Use the right stick to turn. Tap its center to level the camera. You can also swipe, drag or use the arrow keys.'],
- ['Interact','Click or tap an object, or aim the center dot and press E. Use Explore for the full collection.'],
+ ['Interact','Click or tap an object, or aim the center dot and press E. Check your progress in Explore.'],
  ['Letter','Open the envelope on the table or press L. Use A− and A+ to change the text size.'],
  ['Officers','Select a portrait on the left wall or open Officers 2026. Choose a group, then tap a portrait to enlarge it.'],
  ['Blackboard','Select the board beside the doors. Pick a chalk color and draw. Clear marks leaves the original writing in place.'],
@@ -159,11 +186,11 @@ export async function show(key,firstPhoto=''){
  if(id==='books'){
  frame('booksView',close+'<div class="kicker">Student branch library</div><h1 id="heading">Our chapters & WIE</h1><div class="shelf">'+Object.entries(chapters).map(([key,o])=>'<button style="--book:'+o.color+'" data-do="visit" data-id="'+key+'"><small>IEEE EPI</small><b>'+key+'</b><span>'+o.name+'</span></button>').join('')+'</div>');return}
  if(id.startsWith('officer:'))id='officers'
- if(allIDs.includes(id))seen.add(id)
+ discover(id)
  if(id==='letter')return letterUI.open()
  if(id==='officers')return officerUI.open(key)
  if(id==='blackboard')return openBlackboard({view,frame,close})
- if(id==='carton'||((id==='campus'||id==='pennant')&&!firstPhoto)){hide();api.inspect(key);return}
+ if(id==='wael'||id==='carton'||((id==='campus'||id==='pennant')&&!firstPhoto)){hide();api.inspect(key);return}
  if(id==='circuits')return boards.open()
  if(id==='laptop')return frame('deskView',laptopMenu(close))
  if(chapters[id])return eventsUI.open(id)
@@ -193,6 +220,7 @@ function respond(e){
  case 'install':hide();window.dispatchEvent(new Event('office:offer'));break;
  case 'officerGroup':api.fx('click');officerUI.switchGroup(k);break
  case 'selectOfficer':api.fx('page');officerUI.choose(Number(k));break
+ case 'inspectPrototype':hide();api.inspect(k);break
  case 'strike':
   api.fx('snare')
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -214,6 +242,11 @@ function respond(e){
 }
 function enlarge(){let box=zoom.querySelector('.pan');box.classList.toggle('scaled');box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;box.scrollTop=(box.scrollHeight-box.clientHeight)/2}
 export function modalKey(e){
+ if(celebration){
+  if(e.key==='Escape'){e.preventDefault();celebration()}
+  else if(e.key==='Tab')e.preventDefault() // Continue is the only action.
+  return
+ }
  if(e.target?.tagName==='SELECT'&&e.key!=='Tab'&&e.key!=='Escape')return
  if(inLetter()&&letterUI.key(e))return
  if(inAlbum()&&albumUI.key(e))return
@@ -228,8 +261,42 @@ export function modalKey(e){
  e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus()
  }
 }
+// Anchor the welcome to the real Explore control so it rotates with the HUD.
+// Keep the room interactive and never intercept the first tap or movement.
+function welcome(){
+ const tip=$('exploreTip'),guide=$('guide'),closeTip=$('dismissTip')
+ const events=new AbortController()
+ const options={capture:true,signal:events.signal}
+ function dismiss(){
+  events.abort()
+  tip.hidden=true
+  guide.removeAttribute('aria-describedby')
+ }
+ function outside(e){
+  // Keep the full label under the finger until the compact button gets its click.
+  if(e.type==='pointerdown'&&guide.contains(e.target))return
+  if(!tip.contains(e.target))dismiss()
+ }
+ function onKey(e){
+  if(['Tab','Shift','Alt','Control','Meta'].includes(e.key))return
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('button'))return
+  dismiss()
+ }
+ tip.hidden=false
+ $('exploreTotal').textContent=allIDs.length
+ guide.setAttribute('aria-describedby','exploreMessage')
+ closeTip.addEventListener('click',e=>{
+  dismiss()
+  if(!e.detail)guide.focus({preventScroll:true})
+ },options)
+ window.addEventListener('pointerdown',outside,options)
+ window.addEventListener('click',outside,options)
+ window.addEventListener('keydown',onKey,options)
+ window.addEventListener('office:installed',dismiss,options)
+}
 export function wireUI(callbacks){
  api=callbacks
+ window.addEventListener('office:ready',welcome,{once:true})
  for(const box of [overlay,zoom]){
  box.addEventListener('click',respond)
  let start;

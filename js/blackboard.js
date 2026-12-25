@@ -1,6 +1,7 @@
 import {gamePoint,gameBounds} from './landscape.js'
 import {pi,group,box,cyl,ball,plane,basic,draw,mats as m,fade,invalidate} from './studio.js'
 export const inscription=['رحلتنا من : أمن بالحلمة','إلى','داخو ما فهموا شي','إلى','dagdeg mazel yetnafes']
+export const motto='فخر الإنتماء'
 const white='#f9f8ea',yellow='#ffdd85',blue='#94e5ef'
 const W=1536,H=1000
 let texture,base,pen=white
@@ -32,12 +33,12 @@ function write(c){
   c.restore()
  }
  sparkle(132,162,49);sparkle(204,76,20);sparkle(1391,545,43);sparkle(1341,608,14)
- line(1207,858,1340,818,9,yellow);line(1221,877,1290,863,5,yellow)
+ line(1207,707,1340,667,9,yellow);line(1221,726,1290,712,5,yellow)
  c.fillStyle=white
  c.textAlign='center';c.textBaseline='middle'
  inscription.forEach((s,i)=>{
   const link=i===1||i===3,last=i===4
-  c.save();c.translate(W*.5,[157,321,494,659,827][i])
+  c.save();c.translate(W*.5,[114,252,392,530,680][i])
   c.rotate([-.018,.014,-.022,.019,-.022][i])
   if(link){
    for(const side of [-1,1])line(side*119,0,side*255,-2,4,yellow,6)
@@ -50,7 +51,20 @@ function write(c){
   }
   c.restore()
  })
- line(251,909,1254,889,7,blue,-13);line(417,925,1008,907,4,blue,-8)
+ line(251,754,1254,734,7,blue,-13);line(417,770,1008,752,4,blue,-8)
+ // Gold chalk on the permanent slate, underneath the erasable marks.
+ c.save()
+ c.translate(W/2,864);c.rotate(-.013)
+ c.direction='rtl';c.font='700 95px OfficeKufi, "Noto Kufi Arabic", Tahoma, sans-serif'
+ c.fillStyle=yellow
+ for(let j=0;j<3;j++){c.globalAlpha=j?.37:.91;c.fillText(motto,rnd()*2,rnd()*2,868)}
+ c.globalAlpha=1
+ const edge=Math.min(434,c.measureText(motto).width/2)+56
+ for(const side of [-1,1]){
+  line(side*edge,7,side*(edge+135),4,6,yellow,-7)
+  sparkle(side*(edge+187),5,24)
+ }
+ c.restore()
  for(let i=0;i<3;i++){
   line(1271+24*i,110+40*i,1318+46*i,63+46*i,9,yellow)
   line(194-26*i,444+43*i,137-49*i,408+57*i,8,blue)
@@ -106,7 +120,7 @@ export function openBlackboard({frame,view,close}){
  const colors=[[white,'White'],[yellow,'Yellow'],[blue,'Blue']]
  const chalk=colors.map(([color,name])=>`<button data-color="${color}" aria-label="${name} chalk" aria-pressed="${color===pen}" style="--chalk:${color}"></button>`).join('')
  frame('chalkView',close+`<h1 id="heading">Blackboard</h1>
-  <div class="chalkFrame" role="img" aria-label="${inscription.join(' ')}"></div>
+  <div class="chalkFrame" role="img" aria-label="${inscription.join(' ')} ${motto}"></div>
   <div class="chalkControls"><span>Draw with chalk</span>${chalk}<button class="wipe">Clear marks</button></div>`)
  const board=view.querySelector('.chalkFrame'),sheet=boardTexture().image
  board.append(sheet)

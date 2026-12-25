@@ -11,8 +11,6 @@ const mobile=apple||navigator.userAgentData?.mobile||/Android|Mobi/i.test(naviga
  (matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=960)
 const installedMode=()=>mode.matches||navigator.standalone===true||document.referrer.startsWith('android-app://')
 const key='ieee-epi:'+new URL('./',document.baseURI).pathname
-const seen=()=>{try{return sessionStorage.getItem(key+':offered')==='1'}catch{return false}}
-const remember=()=>{try{sessionStorage.setItem(key+':offered','1')}catch{}}
 let pending=null,complete=false,busy=false
 try{complete=localStorage.getItem(key+':installed')==='1'}catch{}
 function rememberInstall(){
@@ -48,7 +46,6 @@ function openOffer(){
  tip.textContent='Add the game to your Home Screen and open it with one tap.'
  if(apple&&!pending)instructions()
  sheet.showModal()
- remember()
 }
 function dismiss(){if(sheet.open)sheet.close()}
 
@@ -93,8 +90,8 @@ offer.onclick=async()=>{
   offer.disabled=false
  }
 }
+// Only Controls → Install app can open this sheet.
 window.addEventListener('office:offer',openOffer)
-window.addEventListener('office:ready',()=>{if(!seen())openOffer()},{once:true})
 
 // Relative registration keeps GitHub project pages under their own scope.
 async function register(){

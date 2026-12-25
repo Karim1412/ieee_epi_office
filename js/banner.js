@@ -1,3 +1,4 @@
+import {mountSuit} from './wael.js'
 import {handheld} from './landscape.js'
 import {T,pi,group,cyl,box,mesh,tex,basic,mats as m,floorShadow} from './studio.js'
 
@@ -46,4 +47,5 @@ export function mountBanner(room,hit,obstacle){
  hit('banner',poster,0,0,0,1.026,.596,.064)
  hit('banner',handle,0,.245,0,.083,.425,.084)
  hit('banner',p,0,.493,0,.069,.966,.07)
+ mountSuit(room,hit)
 }

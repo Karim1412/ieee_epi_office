@@ -3,6 +3,7 @@ import {handheld} from './landscape.js'
 import {tambour,carton} from './bench-props.js';
 import {buildCampus} from './campus.js';
 import {mountTableFlag} from './table-flag.js'
+import {mountPrototypes} from './prototypes.js'
 import {mountLetter} from './letter-stand.js'
 import {mountLeadership} from './leadership-wall.js'
 import {mountBlackboard} from './blackboard.js'
@@ -499,6 +500,7 @@ function officeTable(){
  cyl(mug,.052,.109,m.porcelain,0,.054,0,.044);cyl(mug,.046,.002,m.blackwood,0,.109,0)
  ring(mug,.046,.053,0,.03,.008,m.porcelain);
  brand(mug,0,.056,.052,.076)
+ mountPrototypes(p,hit)
  hit('books',p,0,.755,0,2.46,.067,1.3)
  hit('flag',mug,0,.055,0,.14,.11,.12);hit('board',p,.634,.836,-.358,.277,.026,.22)
 }

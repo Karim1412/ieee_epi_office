@@ -4,6 +4,7 @@ import {assemble,assembly,door,otherDoor,doorOpen,doorStart,cars,hits,blockers,t
 import {wireUI,show,showing,hide,modalKey,notify,icon,$} from './interface.js'
 import {title,chapters} from './stories.js'
 import {bindStick} from './sticks.js'
+import {prototypeViews} from './prototypes.js'
 import {flagView} from './table-flag.js'
 import {campusPhoto} from './campus-map.js'
 import {campusView} from './campus.js'
@@ -80,7 +81,9 @@ function resize(){
 }
 // These close views use the same look controls and return pose as the chair.
 const views={
+ ...prototypeViews,
  campus:campusView,
+ wael:{x:2.094,z:2.177,yaw:Math.PI-.295,pitch:0,height:1.669,angle:.36,up:.39,down:-.39,fov:76.6},
  pennant:flagView,
  carton:{x:2.104,z:.446,yaw:-1.38,pitch:-.476,height:1.483,angle:.33,up:-.138,down:-.88,fov:55}
 }
@@ -100,7 +103,7 @@ function inspect(which){
 function setMode(){
  let mode=drive?'drive':seat?'seat':inside?'walk':'entry';document.body.dataset.mode=mode
  document.body.classList.toggle('inspecting',!!views[seat])
- document.body.classList.toggle('flagView',seat==='pennant')
+ document.body.classList.toggle('flagView',seat==='pennant'||!!prototypeViews[seat])
  $('reticle').hidden=!inside||!!drive||!!views[seat];
  const dog=drive?.id==='badis'
  $('leave').hidden=!seat&&!drive;$('leave').innerHTML=icon(dog?'paw':drive?'rover':'move')+(dog?'Exit walk':drive?'Exit rover':views[seat]?'Back to room':'Stand up')
@@ -112,7 +115,7 @@ function setMode(){
  joy.querySelector('span').textContent=dog?'Walk':drive?'Drive':'Move'
  $('park').hidden=!drive
  $('telemetry').hidden=!drive
- hint.textContent=drive?(touch()?'':dog?'WASD to walk · B to bow · R to reset':'WASD to drive · R to reset'):seat?'Drag to look around':!inside?(touch()?'':'Click or press E to enter'):''
+ hint.textContent=prototypeViews[seat]?'Drag to rotate':drive?(touch()?'':dog?'WASD to walk · B to bow · R to reset':'WASD to drive · R to reset'):seat?'Drag to look around':!inside?(touch()?'':'Click or press E to enter'):''
  hint.hidden=!!entering||!hint.textContent;
  act.hidden=true;targetID='';activeID='';
  if(!inside&&!entering)prompt('door')
@@ -121,7 +124,7 @@ function prompt(id){
  if(id===activeID)return;
  activeID=id;act.hidden=!id||!!drive||!!entering;
  if(!id)return
- act.querySelector('b').textContent=id==='door'?(inside?(doorGoal===doorOpen?'Close the doors':'Open the door'):'Open the door'):id==='pennant'&&seat==='pennant'?'Flag photo':id==='campus'?(seat==='campus'?'Campus photo':'Look outside'):id==='carton'?(things.carton.opened?'Close carton':'Open carton'):id==='lamp'?(lamp?'Turn off desk lamp':'Turn on desk lamp'):title(id)
+ act.querySelector('b').textContent=prototypeViews[seat]?'View photo':id==='door'?(inside?(doorGoal===doorOpen?'Close the doors':'Open the door'):'Open the door'):id==='pennant'&&seat==='pennant'?'Flag photo':id==='campus'?(seat==='campus'?'Campus photo':'Look outside'):id==='carton'?(things.carton.opened?'Close carton':'Open carton'):id==='lamp'?(lamp?'Turn off desk lamp':'Turn on desk lamp'):title(id)
  act.querySelector('i').innerHTML=icon(id==='letter'?'letter':id==='door'?'door':chapters[id]||id==='album'||id==='books'?'book':id==='badis'?'paw':['electronics','rover'].includes(id)?'rover':'tap');
 }
 function aim(pos){
@@ -131,6 +134,7 @@ function aim(pos){
 }
 function aimUI(){
  if(paused||!inside||entering||drive)return
+ if(seat==='wael'){prompt('');return}
  let pick=aim(mouse);targetID=views[seat]?seat:pick?.object.userData.id||'';
  if(targetID==='seat'&&seat)targetID=''
  canvas.style.cursor=drag?.moved?'grabbing':(views[seat]?pick?.object.userData.id===seat:targetID)?'pointer':'grab'
@@ -142,6 +146,11 @@ function cameraView(){
  const at=views[seat]
  if(at){yaw=clamp(yaw,at.yaw-at.angle,at.yaw+at.angle);pitch=clamp(pitch,at.down,at.up)}
  camera.position.set(px,(at?.height??(seat?1.182:1.403))+bob,pz);
+ if(at?.orbit){
+  // Arc around the hardware without moving the model or changing the walk position.
+  const d=at.orbit*Math.cos(pitch)
+  camera.position.set(at.x+d*Math.sin(yaw),at.height-at.orbit*Math.sin(pitch),at.z+d*Math.cos(yaw))
+ }
  if(seat==='carton'&&camera.aspect<.46){
   // Keep both edges of the parcel visible on especially narrow screens.
   const extra=Math.min(.41,.46/camera.aspect-1)
@@ -253,6 +262,7 @@ function interact(id,target){
  if(id==='carton'&&seat==='carton'){
   things.carton.set(!things.carton.opened);fx('click');activeID='';return
  }
+ if(id==='wael'&&seat==='wael')return leave()
  if(id==='pennant'&&seat==='pennant')return show(id,'table-flag')
  if(id==='campus'&&seat==='campus'){
   // Pick the photograph under a tap. The E key and the HUD use the view centre.
