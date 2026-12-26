@@ -542,9 +542,67 @@ function board(){
  box(g,.97,.029,.095,m.steel,0,-.463,.036)
  rod(g,[0,-.432,.065],[.196,-.432,.064],.012,m.blue);hit('board',g,0,0,0,1.13,.99,.105)
 }
+// Realized by Karim Thabet. The lettering is drawn once on the robotics workbench.
+// Its outlines stay the same on phones and computers without a downloaded font.
+function engraveWorkbench(p){
+ const ink=draw(512,212,(c,w,h)=>{
+  const cut=document.createElement('canvas')
+  cut.width=w;cut.height=h
+  const pen=cut.getContext('2d')
+  pen.scale(.5,.5)
+  pen.fillStyle=pen.strokeStyle='#fff'
+  pen.lineJoin=pen.lineCap='round'
+  const stroke=(path,width)=>{pen.lineWidth=width;pen.stroke(new Path2D(path))}
+  const fill=path=>pen.fill(new Path2D(path))
+  pen.font='bold 76px Arial, sans-serif'
+  pen.textAlign='center'
+  const credit='REALIZED BY'
+  const widths=Array.from(credit,ch=>pen.measureText(ch).width)
+  const gap=(636-widths.reduce((a,b)=>a+b,0))/(credit.length-1)
+  let x=(2*w-636)/2
+  widths.forEach((width,i)=>{pen.fillText(credit[i],x+width/2,91);x+=width+gap})
+  // Hand-lettered name, with a tapered pen stroke and a long return flourish.
+  pen.save();pen.translate(0,8);pen.transform(1,-.018,0,1,0,11)
+  // K
+  stroke('M36 218 C18 187 119 118 132 143 C139 158 85 270 67 307',13)
+  fill('M125 137 Q153 126 136 171 L82 298 Q66 327 57 312 Q87 239 125 137Z')
+  stroke('M229 121 C196 129 130 215 94 237 C126 220 133 283 183 325 Q205 344 220 335',14)
+  fill('M103 226 C137 212 155 337 238 337 C171 361 140 287 111 247Z')
+  // arim
+  stroke('M216 233 C195 200 156 258 163 287 C170 321 211 257 225 222 C214 251 188 336 249 254 Q258 238 264 214 Q245 250 290 229 Q264 272 269 296 Q284 307 320 243 L329 224 C319 245 296 304 315 299 Q329 298 360 250 L370 225 L347 299 C384 237 429 183 396 274 L389 297 C417 252 460 185 440 250 C417 324 448 303 479 267',16)
+  pen.beginPath();pen.ellipse(341,190,10,15,.50,0,Math.PI*2);pen.fill()
+  // T
+  stroke('M495 175 C527 135 652 139 714 140',14)
+  fill('M480 192 C501 132 645 140 747 128 C697 151 546 143 480 192Z')
+  stroke('M599 148 Q569 219 544 302',20)
+  fill('M615 131 C584 190 559 265 533 326 Q530 296 562 216Z')
+  // habet
+  stroke('M594 301 C629 216 668 132 656 161 L597 302 C622 264 677 178 653 253 C623 332 665 295 688 252',17)
+  stroke('M728 237 C711 204 668 273 683 297 C693 311 732 244 737 225 C704 307 729 325 776 244',16)
+  stroke('M771 252 Q798 200 827 146 C830 140 769 266 770 291 C776 324 834 252 818 229 C806 212 774 258 798 274 Q822 288 848 256',16)
+  stroke('M839 267 C883 255 900 207 860 231 C836 246 824 327 883 288 Q903 273 922 237',15)
+  stroke('M955 161 C906 253 877 359 987 256',18)
+  fill('M876 212 Q925 191 1004 199 Q944 209 876 212Z')
+  fill('M156 392 C351 327 726 321 903 347 C839 349 407 335 156 392Z')
+  pen.restore()
+  // The lower lip catches the light. The darker cut leaves the oak grain visible.
+  pen.resetTransform()
+  for(const [dx,dy,color] of [[-1,2,'#fed79b'],[.5,-.5,'#301a09'],[0,1,'#57290e']]){
+   pen.globalCompositeOperation='source-in'
+   pen.fillStyle=color;pen.fillRect(0,0,w,h)
+   c.drawImage(cut,dx,dy)
+  }
+ })
+ ink.name='Realized by Karim Thabet'
+ const carving=mat('#ffffff',{map:ink,transparent:true,opacity:.64,roughness:.86,
+  envMapIntensity:.12,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ plane(p,.142,.059,carving,-.813,.8039,.203,-pi/2)
+}
+
 function bench(){
  let p=group(room,2.936,0,-.271,-pi/2)
  box(p,1.988,.055,.635,m.oak,0,.776,0,.01)
+ engraveWorkbench(p)
  obstacle(2.936,-.271,2.03,.67,-pi/2);floorShadow(p,0,0,2.53,.98,.51)
  for(let i of [-1,1])for(let j of [-1,1])box(p,.046,.777,.046,m.black,.934*i,.37,.251*j)
  box(p,.485,.582,.491,m.porcelain,.447,.299,-.011,.008)
